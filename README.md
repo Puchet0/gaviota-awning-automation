@@ -111,7 +111,7 @@ Paste `ha/cover_toldo.yaml` (or copy it into a package):
 | File | Print orientation | Notes |
 |---|---|---|
 | `cad/stl/base.stl` | as modelled | remote tray (remote enters from the -Y face, the USB-C side), retention lips 1.5 mm over both remote edges (z 15.4–16.8), ESP 58×31 bay on a 2 mm shelf (`ESP_PED`) with the USB-C slot at z 1.5–10.5 (x 54–73), a 2.4 mm dividing wall at y = 62 (stop for the ESP) and a hollow bay behind it up to the end wall (saves filament), two cantilevered servo posts with slotted M2 pilot holes, 6 clip pockets (0.75 mm deep, z 9.9–13.1) on both long walls (y = 26, 104) and the +Y wall (x = 18, 58) |
-| `cad/stl/lid.stl` | plate up | thin lid: 2.5 mm plate (z 17.5–20), 5 mm skirt around the base (0.4 mm clearance), arch over the remote entry at the -Y face, and a canopy (walls + roof, inner ceiling z 41.3, top z 43.8) that fully covers the servo and horn over x 16.1–53.9 / y 36.6–77.4 |
+| `cad/stl/lid.stl` | plate up | thin lid: 2.5 mm plate (z 17.5–20), 8 mm skirt around the base (0.4 mm clearance) with 6 snap clips (0.75 mm wedges, 8 mm long, z 10.3–12.7) that click into pockets in the base walls, arch over the remote entry at the -Y face, and a canopy (walls + roof, inner ceiling z 41.3, top z 43.8) that fully covers the servo and horn over x 16.1–53.9 / y 36.6–77.4 |
 
 PLA or PETG, 0.2 mm layers, 3 perimeters, 20 % infill. Re-export after changing parameters:
 
@@ -165,8 +165,8 @@ you can check `|tip_Y − BTN_Y| < 4 mm` before printing. CAD comments are in Sp
 
 | File | Time | Filament |
 |---|---|---|
-| `cad/gcode/base.gcode` | 4 h 58 m | 53 g |
-| `cad/gcode/lid.gcode` | 4 h 04 m | 48 g |
+| `cad/gcode/base.gcode` | 5 h 01 m | 53 g |
+| `cad/gcode/lid.gcode` | 4 h 24 m | 52 g |
 
 Sliced with PrusaSlicer 2.9 using the bundled **Creality Ender-3 (0.4 mm nozzle)** printer profile, `0.20 mm NORMAL` print profile (3 perimeters, 20 % infill), `Generic PLA` filament (205 °C / 60 °C), Marlin G-code. Re-slice the STLs with your own printer profile if yours is not an Ender-3 / Marlin-compatible machine.
 
