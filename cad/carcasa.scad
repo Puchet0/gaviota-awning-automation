@@ -16,7 +16,11 @@
 //  El mando entra por el extremo +Y (los nervios vuelan 1.5 mm sobre su cara,
 //  los botones pasan por debajo).  El ESP va acostado en el hueco del anexo.
 //
-//  Piezas (parametro part):  "base"  -> bandeja + hueco ESP + postes del servo
+//  v2.1: el mando entra por la cara -Y (la misma del USB-C del ESP), con labios
+//  de retencion arriba; tapa fina (2,5 mm) con ventana para el servo.
+//
+//  Piezas (parametro part):  "base"  -> bandeja + hueco ESP + postes del servo + labios
+//                            "lid"   -> tapa fina (placa 2,5 mm + faldon 5 mm + ventana)
 //                            "demo"  -> vista montada (previsualizacion)
 //
 //  Ejes: X = ancho (0 = borde izq. del mando), Y = largo (0 = borde pantalla),
@@ -24,7 +28,7 @@
 // =====================================================================
 $fn = 48;
 
-part = "base";           // "base" | "demo"
+part = "base";           // "base" | "lid" | "demo"
 
 /* ---------- 1. MANDO (medido con regla) ---------- */
 RL = 125;               // largo
@@ -100,6 +104,18 @@ BZ0 = -floor_t;
 USB_X0 = 54;  USB_X1 = 73;     // hueco del cable USB: centrado en el conector
 USB_Z0 = -1;  USB_Z1 = 8.5;    // ESP acostado: conector a z 1.6..4.8, enchufe 0..8
 
+/* ---------- 6. TAPA FINA ---------- */
+LID_T   = 2.5;                 // espesor de la placa
+LID_Z0  = RT + 2.5;            // 17.5: cara inferior de la placa (0,5 sobre los labios)
+LID_Z1  = LID_Z0 + LID_T;      // 20.0
+LID_SK  = 5.0;                 // faldon: baja 5 mm por fuera de la base
+LID_CL  = 0.4;                 // holgura del faldon sobre la pared de la base
+WIN_X0  = 18.5; WIN_X1 = 51.5; // ventana para el servo/aspa (deja pasar el aspa hasta el boton)
+WIN_Y0  = 39;   WIN_Y1 = 75;
+LIP_W   = 1.5;                 // labios de retencion del mando (ancho sobre el mando)
+LIP_Z0  = RT + 0.4;            // 15.4: 0,4 sobre la cara del mando
+LIP_Z1  = RT + 1.8;            // 16.8: por debajo del cuerpo del servo (17)
+
 /* ---------- helpers ---------- */
 module box(x0, x1, y0, y1, z0, z1) {
     translate([x0, y0, z0]) cube([x1-x0, y1-y0, z1-z0]);
@@ -131,14 +147,38 @@ module base() {
             box(BX0, BX1, BY0, BY1, BZ0, RT);
             // hueco del mando
             box(-clear, RW+clear, -clear, RL+clear, 0, RT+2);
-            // abertura de insercion del mando por el extremo +Y
-            box(-clear, RW+clear, RL+clear-0.01, BY1+1, 0, RT+2);
+            // abertura de insercion del mando por el extremo -Y (cara del USB-C)
+            box(-clear, RW+clear, BY0-1, -clear+0.01, 0, RT+1);
             // hueco del NodeMCU (58 x 31)
             box(ANN_X0, ANN_X1, ANN_Y0, ANN_Y1, 0, RT+2);
             // ranura de cable USB (pared -Y del hueco ESP): 19 x 9.5 mm, baja hasta el suelo
             box(USB_X0, USB_X1, BY0-1, ANN_Y0+1, USB_Z0, USB_Z1);
         }
         servo_mount();
+        // labios de retencion: el mando no puede salir hacia arriba
+        box(-clear, LIP_W, 0, RL, LIP_Z0, LIP_Z1);          // lado izquierdo
+        box(RW-LIP_W, RW+clear, 0, RL, LIP_Z0, LIP_Z1);     // lado derecho
+    }
+}
+
+/* ====================== TAPA FINA ====================== */
+module lid() {
+    SX0 = BX0 - LID_CL - wall;  SX1 = BX1 + LID_CL + wall;
+    SY0 = BY0 - LID_CL - wall;  SY1 = BY1 + LID_CL + wall;
+    difference() {
+        union() {
+            // placa superior (cubre todo)
+            box(SX0, SX1, SY0, SY1, LID_Z0, LID_Z1);
+            // faldon: encaja por fuera de la base (5 mm de solape)
+            difference() {
+                box(SX0, SX1, SY0, SY1, LID_Z0-LID_SK, LID_Z0+0.01);
+                box(BX0-LID_CL, BX1+LID_CL, BY0-LID_CL, BY1+LID_CL, LID_Z0-LID_SK-1, LID_Z0+1);
+            }
+        }
+        // ventana para el cuerpo del servo, los postes y el aspa
+        box(WIN_X0, WIN_X1, WIN_Y0, WIN_Y1, LID_Z0-1, LID_Z1+1);
+        // arco de entrada del mando en la cara -Y (el mando pasa por abajo)
+        box(-clear-0.2, RW+clear+0.2, SY0-1, BY0-LID_CL+0.2, LID_Z0-LID_SK-1, LID_Z0);
     }
 }
 
@@ -168,7 +208,9 @@ module demo() {
     color([0.25, 0.55, 0.85]) base();
     remote_ghost();
     servo_ghost();
+    color([0.75, 0.8, 0.9, 0.45]) lid();
 }
 
 if (part == "base")      base();
+else if (part == "lid")  lid();
 else                     demo();
