@@ -31,7 +31,7 @@ physical buttons means it works on **whatever channel/frequency the remote is se
 | 2 | M2×8 screws for the servo ears |
 | 1 | 470–1000 µF electrolytic capacitor across 5 V / GND next to the servo |
 | 3 | female-to-male dupont wires (servo connector → board pins) |
-| — | ~45 g PLA/PETG, 0.2 mm layers (lid ~30 g, base ~15 g) |
+| — | ~25 g PLA/PETG, 0.2 mm layers (base only) |
 
 ## How the mechanism works (servo on its side)
 
@@ -44,8 +44,8 @@ above the pause (□) button; the double horn swings in the remote's length–he
 | **Close awning** | 114° | left arm goes down and presses **▲**; hold 800 ms; back to 90° |
 | **Open awning** | 38° | right arm goes down and presses **▼**; hold 800 ms; back to 90° |
 
-- The opposite arm of the double horn rises by the same amount; the lid cavity is sized
-  for the swept envelope (`pivot_z + R·sin θ + half height`).
+- The opposite arm of the double horn rises by the same amount (~8 mm): leave that space free above the horn.
+- Servo body rests 2 mm above the remote face (`SG_BASE_Z = RT + 2`), as in the original build with tape; the two posts hold it at that height.
 - The pause button is never pressed: releasing the button is what stops the motor.
 - **The angles are specific to my build.** Button centres were estimated at 42.5 / 57 /
   71 mm from the top edge of the remote, horn radius R = 16 mm, pivot 8 mm above the
