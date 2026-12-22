@@ -110,7 +110,7 @@ Paste `ha/cover_toldo.yaml` (or copy it into a package):
 
 | File | Print orientation | Notes |
 |---|---|---|
-| `cad/stl/base.stl` | as modelled | remote tray (remote enters from the -Y face, the USB-C side), retention lips 1.5 mm over both remote edges (z 15.4–16.8), ESP 58×31 bay, USB-C slot x 54–73 / z 0–8.5 in the -Y wall, two cantilevered servo posts with slotted M2 pilot holes |
+| `cad/stl/base.stl` | as modelled | remote tray (remote enters from the -Y face, the USB-C side), retention lips 1.5 mm over both remote edges (z 15.4–16.8), ESP 58×31 bay on a 2 mm shelf (`ESP_PED`) with the USB-C slot at z 1.5–10.5 (x 54–73), a hollow bay behind the ESP up to the end wall (saves filament), two cantilevered servo posts with slotted M2 pilot holes |
 | `cad/stl/lid.stl` | plate up | thin lid: 2.5 mm plate (z 17.5–20), 5 mm skirt around the base (0.4 mm clearance), arch over the remote entry at the -Y face, and a canopy (walls + roof, inner ceiling z 41.3, top z 43.8) that fully covers the servo and horn over x 16.1–53.9 / y 36.6–77.4 |
 
 PLA or PETG, 0.2 mm layers, 3 perimeters, 20 % infill. Re-export after changing parameters:
@@ -126,7 +126,7 @@ openscad -o demo.stl -D 'part="demo"' cad/carcasa.scad   # assembled preview (no
 | Group | Parameters (top of file) |
 |---|---|
 | Remote | `RL`, `RW`, `RT` (length, width, thickness), `BTN_UP`, `BTN_PAUSE`, `BTN_DN` (button centres from the top edge), `BTN_PROTRUDE`, `X_COL` (button column X) |
-| Printing | `clear`, `wall`, `floor_t`, `top_t`, `collar` |
+| Printing / ESP | `clear`, `wall`, `floor_t`, `ESP_PED` (ESP shelf height), `USB_X0/X1`, `USB_Z0/Z1` |
 | MG90S datasheet | `SG_LEN`, `SG_WID`, `SG_HGT`, `SG_SHAFT`, `SG_EAR_BOT`, `SG_EAR_T`, `SG_EAR_SEP`, `SG_SHAFT_OFF`, `SG_BACK_GAP` |
 | Servo placement | `PIVOT_X`, `SG_FACE_X`, `SG_BASE_Z` (body bottom = face + 2 mm), `SHORT_END_DOWN` (shaft 5.8 mm from the short end), `R_HORN`, `TRAVEL`, `EAR_Z` (ear hole height, 0 = auto), `EAR_SLOT` |
 | Servo mount | `POST_T`, `FIN_Y`, `FIN_Z0`, `FIN_Z1`, `HOLD_D`, `HOLD_DEPTH` — two posts hanging from the right block over the remote (1.5 mm above its face) with M2 self-tapping pilot holes; the ear tabs sit between the servo body and the posts |

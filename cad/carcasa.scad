@@ -101,8 +101,9 @@ ANN_X0 = RW + wall;  ANN_X1 = ANN_X0 + 32.5;  ANN_Y0 = 0;  ANN_Y1 = 62;
 BX0 = -wall;  BX1 = ANN_X1 + wall;
 BY0 = -wall;  BY1 = RL + wall;
 BZ0 = -floor_t;
+ESP_PED = 2.0;                 // estante del ESP: lo levanta 2 mm (conector centrado en la ranura)
 USB_X0 = 54;  USB_X1 = 73;     // hueco del cable USB: centrado en el conector
-USB_Z0 = -1;  USB_Z1 = 8.5;    // ESP acostado: conector a z 1.6..4.8, enchufe 0..8
+USB_Z0 = ESP_PED - 0.5;  USB_Z1 = ESP_PED + 8.5;   // 1.5..10.5 (conector a z 3.6..6.8)
 
 /* ---------- 6. TAPA FINA ---------- */
 LID_T   = 2.5;                 // espesor de la placa
@@ -152,15 +153,20 @@ module base() {
             box(-clear, RW+clear, -clear, RL+clear, 0, RT+2);
             // abertura de insercion del mando por el extremo -Y (cara del USB-C)
             box(-clear, RW+clear, BY0-1, -clear+0.01, 0, RT+1);
-            // hueco del NodeMCU (58 x 31)
-            box(ANN_X0, ANN_X1, ANN_Y0, ANN_Y1, 0, RT+2);
-            // ranura de cable USB (pared -Y del hueco ESP): 19 x 9.5 mm, baja hasta el suelo
+            // hueco del NodeMCU + camara vacia detras (x 47.4..79.9, y 0..125): caja hueca, ahorra material
+            box(ANN_X0, ANN_X1, 0, RL, 0, RT+2);
+            // ranura de cable USB (pared -Y): 19 mm de ancho, levanta con el estante
             box(USB_X0, USB_X1, BY0-1, ANN_Y0+1, USB_Z0, USB_Z1);
         }
+        // estante del ESP: lo levanta ESP_PED mm del piso
+        box(ANN_X0-0.5, ANN_X1+0.5, -0.5, ANN_Y1, -0.5, ESP_PED);   // solapa piso y paredes para fusionar
         servo_mount();
         // labios de retencion: el mando no puede salir hacia arriba
-        box(-clear, LIP_W, 0, RL, LIP_Z0, LIP_Z1);          // lado izquierdo
-        box(RW-LIP_W, RW+clear, 0, RL, LIP_Z0, LIP_Z1);     // lado derecho
+        // (cada labio: apoyo sobre la pared hasta z=RT.. + voladizo 0,4 mm sobre la cara del mando)
+        box(-clear-0.5, 0.5, 0, RL, RT-0.6, LIP_Z1);       // apoyo lado izquierdo
+        box(0, LIP_W, 0, RL, LIP_Z0, LIP_Z1);              // voladizo izq. (x 0..1,5)
+        box(RW-0.5, RW+clear+0.5, 0, RL, RT-0.6, LIP_Z1);  // apoyo lado derecho
+        box(RW-LIP_W, RW, 0, RL, LIP_Z0, LIP_Z1);          // voladizo der. (x 43,5..45)
     }
 }
 
