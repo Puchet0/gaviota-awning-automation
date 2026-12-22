@@ -1,32 +1,36 @@
 // =====================================================================
-//  Carcasa para automatizar mando GAVIOTA ELITE con MG90S + NodeMCU V3
-//  v1.1  --  AJUSTAR PARAMETROS CON CALIBRE ANTES DE IMPRIMIR
+//  Base para automatizar mando GAVIOTA ELITE con MG90S + NodeMCU V3
+//  v2.0  --  servo atornillado por las orejas sobre la BASE (postura de la foto)
 //
-//  El ASPA es el brazo doble original del MG90S (el largo, ~32 mm):
-//  no hace falta imprimir aspa. El servo va con el eje HORIZONTAL
-//  (paralelo al ancho del mando), encima del boton pausa (□):
-//    reposo  -> aspa horizontal, 7 mm sobre la cara, no toca nada
-//    subir   -> gira +29°   (extremo derecho sube, izquierdo pulsa ▲)
-//    bajar   -> gira -29°   (extremo izquierdo sube, derecho pulsa ▼)
+//  Postura del servo (igual que en la foto):
+//    - el servo va DE COSTADO sobre la base, a la derecha del mando
+//    - el eje (spline) apunta hacia la IZQUIERDA (-X), sobre la columna de botones
+//    - el cuerpo se extiende hacia +X, apoyado sobre el bloque de la derecha
+//    - el aspa doble original (32 mm) gira en un plano vertical, por encima de la pausa:
+//        reposo 90 deg -> horizontal, ~7.8 mm sobre la cara
+//        cerrar -> gira +28 deg (pulsa ▲)   abrir -> gira -28 deg (pulsa ▼)
+//    - las OREJAS del servo quedan metidas entre el cuerpo y dos postes/nervios
+//      impresos que salen del bloque derecho; 2 tornillos M2 autoperforantes
+//      (desde la izquierda, a traves de la oreja) lo dejan firme, sin cinta.
 //
-//  Piezas (parametro part):
-//    "base"  -> bandeja del mando + hueco NodeMCU
-//    "lid"   -> tapa con soporte de servo (imprimir BOCA ARRIBA)
-//    "demo"  -> vista montada (solo previsualizacion)
+//  El mando entra por el extremo +Y (los nervios vuelan 1.5 mm sobre su cara,
+//  los botones pasan por debajo).  El ESP va acostado en el hueco del anexo.
 //
-//  Ejes: X = ancho del mando, Y = largo (0 = borde de la pantalla),
-//        Z = alto (0 = dorso del mando, RT = cara de botones)
+//  Piezas (parametro part):  "base"  -> bandeja + hueco ESP + postes del servo
+//                            "demo"  -> vista montada (previsualizacion)
+//
+//  Ejes: X = ancho (0 = borde izq. del mando), Y = largo (0 = borde pantalla),
+//        Z = alto  (0 = dorso del mando, RT = cara de botones)
 // =====================================================================
 $fn = 48;
 
-part = "lid";            // "base" | "lid" | "demo"
+part = "base";           // "base" | "demo"
 
 /* ---------- 1. MANDO (medido con regla) ---------- */
 RL = 125;               // largo
 RW = 45;                // ancho
 RT = 15;                // grosor
 // Centros de botones desde el borde SUPERIOR (pantalla), en mm.
-// Estimados de la foto (34% / 45.5% / 57% del largo). VERIFICAR CON REGLA.
 BTN_UP    = 42.5;       // ▲
 BTN_PAUSE = 57.0;       // □ (el eje del servo va encima de este)
 BTN_DN    = 71.0;       // ▼
@@ -37,122 +41,104 @@ X_COL = 21;             // centro X de la columna de botones (~20-22 mm)
 clear   = 0.5;          // holgura del mando
 wall    = 2.4;          // pared
 floor_t = 3;            // suelo
-top_t   = 3;            // techo
-collar  = 8;            // solape de la tapa sobre la base
 
 /* ---------- 3. SERVO MG90S (datasheet TowerPro) ---------- */
-SG_LEN   = 22.8;        // cuerpo, eje Z en esta orientacion (largo)
-SG_WID   = 12.4;        // cuerpo, eje Y (ancho con orejas 32.1)
-SG_HGT   = 28.4;        // cuerpo, eje X (fondo -> tapa del eje)
+SG_LEN   = 22.8;        // cuerpo: largo (eje Z en esta postura)
+SG_WID   = 12.4;        // cuerpo: ancho (eje Y; con orejas 32.1)
+SG_HGT   = 28.4;        // cuerpo: fondo -> tapa del eje (eje X)
 SG_SHAFT = 32.5;        // fondo -> punta del eje
-SG_EAR_BOT = 18.5;      // fondo -> cara inferior de las orejas (eje X)
-SG_EAR_T   = 2.5;       // espesor orejas
-SG_EAR_SEP = 27.5;      // separacion entre taladros de orejas (eje Y)
-SG_SHAFT_OFF = 5.8;     // eje a 5.8 mm del extremo corto del cuerpo
-SG_BACK_GAP  = 2.0;     // hueco para el cable detras del servo
+SG_EAR_BOT = 18.5;      // fondo -> cara de la oreja mas cercana al eje (eje X)
+SG_EAR_T   = 2.5;       // espesor de las orejas (eje X)
+SG_EAR_SEP = 27.5;      // separacion entre los taladros de las orejas (eje Y)
 
-/* ---------- 4. MECANICA ---------- */
-ZP      = 8;            // altura del eje del servo sobre la cara de botones
-TRAVEL  = 0.6;          // cuanto se hunde el boton al pulsar
-R_HORN  = 16;           // mitad del largo del aspa doble original (MEDIR)
+/* ---------- 4. MECANICA / COLOCACION ---------- */
+PIVOT_X  = X_COL;              // eje del aspa sobre la columna de botones
+SG_FACE_X = PIVOT_X + 1.3;     // cara del servo (tapa del eje): el cuerpo va hacia +X
+SG_BASE_Z = RT + 2.0;          // fondo del cuerpo: 2 mm sobre la cara (como la cinta de la foto)
+SHORT_END_DOWN = true;         // extremo corto del cuerpo (eje a 5.8 mm) hacia abajo
+R_HORN   = 16;                 // mitad del largo del aspa doble original (MEDIR)
+TRAVEL   = 0.6;                // cuanto se hunde el boton al pulsar
+EAR_Z    = 0;                  // 0 = automatico (PIVOT_Z - 1); si no, fijar a mano
+EAR_SLOT = 2.0;                // ranura vertical de los taladros +-2 mm
+POST_T   = 4.0;                // espesor (X) del poste donde entra el tornillo
+FIN_Y    = 4.5;                // ancho (Y) del nervio
+FIN_Z0   = RT + 1.5;           // el nervio vuela 1.5 mm sobre la cara del mando
+FIN_Z1   = 27;                 // techo del nervio/poste (por encima de la oreja)
+HOLD_D   = 1.8;                // diametro del taladro (M2 autoperforante)
+HOLD_DEPTH = 6.0;              // profundidad del taladro (ciego)
 
 /* ---------- derivados ---------- */
 PIVOT_Y = BTN_PAUSE;
-PIVOT_Z = RT + ZP;                                  // 23.0
-Z_HIT   = RT + BTN_PROTRUDE - TRAVEL;               // z de la punta al pulsar
-TH_SWEEP = asin((PIVOT_Z - Z_HIT) / R_HORN);        // giro desde reposo
-UP_TIP_Y = PIVOT_Y - R_HORN * cos(TH_SWEEP);
-DN_TIP_Y = PIVOT_Y + R_HORN * cos(TH_SWEEP);
-echo(str("R_HORN=", R_HORN, "  giro=", TH_SWEEP, "°  servo: 90 -> ", 90 - TH_SWEEP, " / ", 90 + TH_SWEEP));
-echo(str("punta al pulsar: Y=", UP_TIP_Y, " (▲ ", BTN_UP, ")  y  Y=", DN_TIP_Y, " (▼ ", BTN_DN, ")"));
-echo(str("debe quedar dentro del boton: |dif| < 4 mm"));
+PIVOT_Z = SG_BASE_Z + (SHORT_END_DOWN ? 5.8 : (SG_LEN - 5.8));   // 22.8
+EAR_ZZ  = EAR_Z == 0 ? PIVOT_Z - 1 : EAR_Z;                      // centro de los taladros
+Z_HIT   = RT + BTN_PROTRUDE - TRAVEL;
+TH_SWEEP = asin((PIVOT_Z - Z_HIT) / R_HORN);
+echo(str("PIVOT_Z=", PIVOT_Z, "  EAR_Z=", EAR_ZZ, "  R_HORN=", R_HORN));
+echo(str("giro necesario=", TH_SWEEP, " deg  -> servo: 90 -> ", 90 - TH_SWEEP, " / ", 90 + TH_SWEEP));
+echo(str("punta al pulsar: Y=", PIVOT_Y - R_HORN*cos(TH_SWEEP), " (▲ ", BTN_UP, ")  y  Y=", PIVOT_Y + R_HORN*cos(TH_SWEEP), " (▼ ", BTN_DN, ") ; |dif| debe ser < 4 mm"));
 
-X_FACE  = X_COL - 1.3;                  // cara del servo; el aspa queda centrada en X_COL
-X_BODY0 = X_FACE - SG_HGT;              // fondo del servo
-X_SHAFT = X_BODY0 + SG_SHAFT;           // punta del eje
-EAR_X0  = X_BODY0 + SG_EAR_BOT;         // cara inferior de las orejas
-PLATE_X0 = EAR_X0 + SG_EAR_T;           // placa soporte delante de las orejas
-PLATE_X1 = PLATE_X0 + wall;
-PLATE_Y0 = PIVOT_Y - 17;
-PLATE_Y1 = PIVOT_Y + 17;
-BODY_Y0 = PIVOT_Y - SG_WID / 2;
-BODY_Y1 = PIVOT_Y + SG_WID / 2;
-BODY_Z0 = PIVOT_Z - SG_SHAFT_OFF;       // lado corto del servo abajo (17.2)
-BODY_Z1 = BODY_Z0 + SG_LEN;             // lado largo arriba (40.0)
-LID_CEIL = max(BODY_Z1 + 1.5,
-               PIVOT_Z + R_HORN*sin(TH_SWEEP) + 3 + 1.5);
-LID_TOP  = LID_CEIL + top_t;
-EAR_HOLE_Z = PIVOT_Z - 1;               // ESTIMADO -> ranura +/-1.5 en la placa
-X_SERVO_IN0 = X_BODY0 - SG_BACK_GAP;    // pared izq. de la cavidad
-LX0 = X_SERVO_IN0 - wall;               // borde izq. de la tapa (torre del servo)
+// cuerpo del servo
+BODY_X0 = SG_FACE_X;           // cara del lado del eje
+BODY_X1 = SG_FACE_X + SG_HGT;  // fondo del cuerpo
+BODY_Y0 = PIVOT_Y - SG_WID/2;
+BODY_Y1 = PIVOT_Y + SG_WID/2;
+BODY_Z0 = SG_BASE_Z;
+BODY_Z1 = SG_BASE_Z + SG_LEN;
+// orejas: placas perpendiculares al eje, a 18.5..21 mm del fondo del cuerpo
+EAR_X1 = BODY_X1 - SG_EAR_BOT;
+EAR_X0 = EAR_X1 - SG_EAR_T;
+// poste + nervio (uno por oreja, a PIVOT_Y +- 13.75)
+POST_X0 = EAR_X1;
+POST_X1 = POST_X0 + POST_T;
+FIN_X1  = RW + wall;           // 47.4: termina en la pared del hueco ESP
 
+// base
 ANN_X0 = RW + wall;  ANN_X1 = ANN_X0 + 32.5;  ANN_Y0 = 0;  ANN_Y1 = 62;
 BX0 = -wall;  BX1 = ANN_X1 + wall;
 BY0 = -wall;  BY1 = RL + wall;
 BZ0 = -floor_t;
-LID_CZ = RT - collar;
-LX1 = BX1 + 0.4 + wall;
-LY0 = BY0 - 0.4 - wall;
-LY1 = BY1 + 0.4 + wall;
+USB_X0 = 54;  USB_X1 = 73;     // hueco del cable USB: centrado en el conector
+USB_Z0 = -1;  USB_Z1 = 8.5;    // ESP acostado: conector a z 1.6..4.8, enchufe 0..8
 
 /* ---------- helpers ---------- */
 module box(x0, x1, y0, y1, z0, z1) {
     translate([x0, y0, z0]) cube([x1-x0, y1-y0, z1-z0]);
 }
 
-/* ====================== BASE ====================== */
-module base() {
-    difference() {
-        box(BX0, BX1, BY0, BY1, BZ0, RT);
-        // hueco del mando
-        box(-clear, RW+clear, -clear, RL+clear, 0, RT+2);
-        // abertura de insercion del mando por el extremo +Y
-        box(-clear, RW+clear, RL+clear-0.01, BY1+1, 0, RT+2);
-        // hueco del NodeMCU (58 x 31)
-        box(ANN_X0, ANN_X1, ANN_Y0, ANN_Y1, 0, RT+2);
-        // ranura de cable USB (pared -Y del hueco ESP)
-        box(57, 70, BY0-1, ANN_Y0+1, 4.5, 12.5);
-    }
-}
-
-/* ====================== TAPA ====================== */
-module lid() {
-    union() {
-        // 1) cascara: bloque exterior menos collar y cavidades
-        difference() {
-            box(LX0, LX1, LY0, LY1, LID_CZ, LID_TOP);
-            // collar de encaje sobre la base
-            box(BX0-0.4, BX1+0.4, BY0-0.4, BY1+0.4, LID_CZ-1, RT);
-            // cavidad del mando + torre del servo (izquierda)
-            box(X_SERVO_IN0, RW, 0, RL, RT, LID_CEIL);
-            // cavidad del ESP (anexo derecho)
-            box(ANN_X0, ANN_X1, ANN_Y0, ANN_Y1, RT, LID_CEIL);
-            // paso de cables servo -> ESP (muesca en el techo sobre la pared)
-            box(RW-2, ANN_X0+2, 20, 34, LID_CEIL-6, LID_CEIL+1);
-            // ranura USB en el faldon de la tapa
-            box(57, 70, LY0-1, ANN_Y0+1, 4.5, 12.5);
-        }
-        // 2) soporte del servo: placa + 2 nervios (se une al techo)
+/* ====================== MONTAJE DEL SERVO ====================== */
+module servo_mount() {
+    for (s = [-1, 1])
+        translate([0, PIVOT_Y + s*SG_EAR_SEP/2, 0])
         difference() {
             union() {
-                box(PLATE_X0, PLATE_X1, PLATE_Y0, PLATE_Y1, RT+1, LID_TOP);
-                // 2 nervios placa -> pared izquierda
-                box(X_SERVO_IN0-0.5, PLATE_X0+0.5, PIVOT_Y-11, PIVOT_Y-9, PIVOT_Z-1.5, PIVOT_Z+1.5);
-                box(X_SERVO_IN0-0.5, PLATE_X0+0.5, PIVOT_Y+9, PIVOT_Y+11, PIVOT_Z-1.5, PIVOT_Z+1.5);
+                // nervio volado desde el bloque hasta la oreja
+                box(POST_X0, FIN_X1, -FIN_Y/2, FIN_Y/2, FIN_Z0, FIN_Z1);
+                // pie: apoya sobre el borde del bloque (x 45.5..47.4) a la altura de la base
+                box(RW+clear, FIN_X1, -FIN_Y/2, FIN_Y/2, RT-0.01, FIN_Z0+0.2);
             }
-            // hueco del cuerpo del servo en la placa
-            box(PLATE_X0-1, PLATE_X1+1, BODY_Y0-0.25, BODY_Y1+0.25,
-                BODY_Z0-0.25, BODY_Z1+0.25);
-            // taladros M2 (ranura vertical +-1.5) para las orejas
-            for (s = [-1, 1]) {
-                hull() {
-                    translate([PLATE_X0-1, PIVOT_Y + s*SG_EAR_SEP/2, EAR_HOLE_Z-1.5])
-                        rotate([0,90,0]) cylinder(d=1.8, h=PLATE_X1-PLATE_X0+2);
-                    translate([PLATE_X0-1, PIVOT_Y + s*SG_EAR_SEP/2, EAR_HOLE_Z+1.5])
-                        rotate([0,90,0]) cylinder(d=1.8, h=PLATE_X1-PLATE_X0+2);
-                }
+            // taladro M2 autoperforante (ranura vertical +-EAR_SLOT), ciego
+            hull() {
+                translate([POST_X0-0.5, 0, EAR_ZZ-EAR_SLOT]) rotate([0,90,0]) cylinder(d=HOLD_D, h=HOLD_DEPTH+0.5);
+                translate([POST_X0-0.5, 0, EAR_ZZ+EAR_SLOT]) rotate([0,90,0]) cylinder(d=HOLD_D, h=HOLD_DEPTH+0.5);
             }
         }
+}
+
+/* ====================== BASE ====================== */
+module base() {
+    union() {
+        difference() {
+            box(BX0, BX1, BY0, BY1, BZ0, RT);
+            // hueco del mando
+            box(-clear, RW+clear, -clear, RL+clear, 0, RT+2);
+            // abertura de insercion del mando por el extremo +Y
+            box(-clear, RW+clear, RL+clear-0.01, BY1+1, 0, RT+2);
+            // hueco del NodeMCU (58 x 31)
+            box(ANN_X0, ANN_X1, ANN_Y0, ANN_Y1, 0, RT+2);
+            // ranura de cable USB (pared -Y del hueco ESP): 19 x 9.5 mm, baja hasta el suelo
+            box(USB_X0, USB_X1, BY0-1, ANN_Y0+1, USB_Z0, USB_Z1);
+        }
+        servo_mount();
     }
 }
 
@@ -164,24 +150,25 @@ module remote_ghost() {
     color([0.3, 0.3, 0.35, 0.6]) box(X_COL-15, X_COL+15, 70, 100, RT, RT+BTN_PROTRUDE);
 }
 module horn_ghost(ang, col) {
-    translate([0, PIVOT_Y, PIVOT_Z]) rotate([ang, 0, 0])
-        color(col) box(X_FACE, X_FACE+2.5, -R_HORN, R_HORN, -2, 2);
+    translate([PIVOT_X, PIVOT_Y, PIVOT_Z]) rotate([ang, 0, 0])
+        color(col) box(-1.25, 1.25, -R_HORN, R_HORN, -2, 2);
 }
 module servo_ghost() {
-    color([0.15, 0.15, 0.2, 0.5]) box(X_BODY0, X_FACE, BODY_Y0, BODY_Y1, BODY_Z0, BODY_Z1);
-    color([0.15, 0.15, 0.2, 0.5]) box(X_FACE, X_SHAFT, PIVOT_Y-2, PIVOT_Y+2, PIVOT_Z-2, PIVOT_Z+2);
-    // aspa doble original en 3 posiciones
+    color([0.15, 0.15, 0.2, 0.5])
+        box(BODY_X0, BODY_X1, BODY_Y0, BODY_Y1, BODY_Z0, BODY_Z1);           // cuerpo
+    color([0.15, 0.15, 0.2, 0.5])
+        box(EAR_X0, EAR_X1, PIVOT_Y-SG_EAR_SEP/2-2.5, PIVOT_Y+SG_EAR_SEP/2+2.5, BODY_Z0, BODY_Z0+7);  // orejas
+    color([0.15, 0.15, 0.2, 0.5])
+        box(PIVOT_X-2, SG_FACE_X, PIVOT_Y-2, PIVOT_Y+2, PIVOT_Z-2, PIVOT_Z+2); // eje
     horn_ghost(0, [0.95, 0.45, 0.15]);
     horn_ghost(TH_SWEEP, [0.1, 0.55, 0.5, 0.55]);
     horn_ghost(-TH_SWEEP, [0.75, 0.1, 0.3, 0.55]);
 }
 module demo() {
     color([0.25, 0.55, 0.85]) base();
-    color([0.55, 0.65, 0.75]) lid();
     remote_ghost();
     servo_ghost();
 }
 
 if (part == "base")      base();
-else if (part == "lid")  lid();
 else                     demo();

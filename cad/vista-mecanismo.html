@@ -92,14 +92,14 @@ const P = {
   RL:125, RW:45, RT:15,
   btn:[{y:42.5,l:'▲'},{y:57,l:'□'},{y:71,l:'▼'}],
   longBtn:85,
-  ZP:8, PY:57, PZ:23, R:16, TH:29.18,
-  body:{y0:50.8,y1:63.2,z0:17.2,z1:40.0,x0:-8.7,x1:19.7},
-  plate:{y0:40,y1:74,z0:16,z1:44.5,x0:12.3,x1:14.7},
-  lid:{x0:-13.1,y0:-5.2,y1:130.2,z0:7,z1:44.5,x1:85.1},
+  ZP:7.8, PY:57, PZ:22.8, R:16, TH:28.36,
+  body:{y0:50.8,y1:63.2,z0:17.0,z1:39.8,x0:22.3,x1:50.7},
+  fins:[{y0:41.0,y1:45.5,z0:16.5,z1:27.0,x0:32.2,x1:47.4},{y0:68.5,y1:73.0,z0:16.5,z1:27.0,x0:32.2,x1:47.4}],
+  lid:{x0:-2.4,y0:-2.4,y1:127.4,z0:-3,z1:15,x1:82.3},
   base:{y0:-2.4,y1:127.4,z0:-3,z1:15,x1:82.3},
   ann:{x0:47.4,x1:79.9,y0:0,y1:62},
   esp:{x0:48.5,x1:79.5,y0:1,y1:59},
-  horn:{x0:19.7,x1:22.2,y0:41.0,y1:73.0,z0:21.0,z1:25.0},
+  horn:{x0:19.75,x1:22.25,y0:41.0,y1:73.0,z0:20.8,z1:24.8},
   notch:{x0:43,x1:49.4,y0:20,y1:34},
   usb:{x0:57,x1:70}
 };
@@ -117,8 +117,7 @@ function sideView(){
   let s=[];
   s.push(`<svg viewBox="-2 -6 158 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="corte lateral">`);
   // tapa y base
-  s.push(rect(P.lid.y0,P.lid.y1,P.lid.z0,P.lid.z1,'fill="none" stroke="var(--mut)" stroke-width="0.5" stroke-dasharray="2.5 1.8"'));
-  s.push(txt(P.lid.y0+1, P.lid.z1-4.5,'tapa (cavidad interior)', 'fill="var(--mut)"'));
+  s.push(txt(2,17.5,'(sin tapa: servo atornillado a la base)','font-size="3.2" fill="var(--mut)"'));
   s.push(rect(P.base.y0,P.base.y1,P.base.z0,P.base.z1,'fill="none" stroke="var(--mut)" stroke-width="0.5"'));
   // mando
   s.push(rect(0,P.RL,0,P.RT,'fill="rgba(148,163,184,.35)" stroke="#64748b" stroke-width="0.5"'));
@@ -130,9 +129,11 @@ function sideView(){
   }
   s.push(rect(P.longBtn-15,P.longBtn+15,P.RT,P.RT+1.4,'fill="#64748b"'));
   s.push(txt(P.longBtn-14,P.RT+6,'◁ ▷ canal','font-size="3.8" fill="var(--mut)"'));
-  // placa (detras del aspa)
-  s.push(rect(P.plate.y0,P.plate.y1,P.plate.z0,P.plate.z1,'fill="none" stroke="var(--blue)" stroke-width="0.45" stroke-dasharray="1.6 1.4"'));
-  s.push(txt(P.plate.y0+0.5,P.plate.z0+3.2,'placa servo','font-size="3.6" fill="var(--blue)"'));
+  // postes del servo (nervios con los taladros M2)
+  for (const f of P.fins) {
+    s.push(rect(f.y0,f.y1,f.z0,f.z1,'fill="none" stroke="var(--blue)" stroke-width="0.45" stroke-dasharray="1.6 1.4"'));
+  }
+  s.push(txt(P.fins[0].y0+0.5,P.fins[0].z1+3.5,'postes (2 tornillos M2)','font-size="3.6" fill="var(--blue)"'));
   // cuerpo servo
   s.push(rect(P.body.y0,P.body.y1,P.body.z0,P.body.z1,'fill="rgba(37,99,235,.22)" stroke="var(--blue)" stroke-width="0.55"'));
   s.push(txt(P.body.y0+1.2,P.body.z0+4,'MG90S','font-size="3.8" fill="var(--blue)"'));
@@ -149,13 +150,13 @@ function sideView(){
   s.push(bar(-P.TH,'var(--rose)','rgba(190,18,60,.18)'));
   // textos de giro
   s.push(txt(98,33,'reposo 0°','fill="var(--amber)"'));
-  s.push(txt(78,24,'▲ +29.2°','fill="var(--teal)"'));
-  s.push(txt(78,12.5,'▼ −29.2°','fill="var(--rose)"'));
+  s.push(txt(78,24,'▲ +28.4°','fill="var(--teal)"'));
+  s.push(txt(78,12.5,'▼ −28.4°','fill="var(--rose)"'));
   // ZP
   s.push(`<line x1="${OX+96}" y1="${OZ-15}" x2="${OX+96}" y2="${OZ-23}" stroke="var(--mut)" stroke-width="0.4" stroke-dasharray="1.2 1.2"/>`);
   s.push(`<line x1="${OX+93}" y1="${OZ-15}" x2="${OX+99}" y2="${OZ-15}" stroke="var(--mut)" stroke-width="0.4"/>`);
   s.push(`<line x1="${OX+93}" y1="${OZ-23}" x2="${OX+99}" y2="${OZ-23}" stroke="var(--mut)" stroke-width="0.4"/>`);
-  s.push(txt(98,18,'ZP 8','fill="var(--mut)"'));
+  s.push(txt(98,18,'ZP 7.8','fill="var(--mut)"'));
   // cotas Y de botones
   for(const b of P.btn){
     s.push(`<line x1="${OX+b.y}" y1="${OZ-1}" x2="${OX+b.y}" y2="${OZ+7}" stroke="var(--mut)" stroke-width="0.3" stroke-dasharray="1 1"/>`);
@@ -175,8 +176,7 @@ function topView(){
   const txt=(x,y,s,attrs='')=>`<text x="${(O+x).toFixed(1)}" y="${(O+y).toFixed(1)}" font-size="4" fill="currentColor" ${attrs}>${s}</text>`;
   let s=[];
   s.push(`<svg viewBox="-6 -10 104 152" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="vista superior">`);
-  // tapa (contorno) y base
-  s.push(rect(P.lid.x0,P.lid.x1,-5.2,130.2,'fill="none" stroke="var(--mut)" stroke-width="0.5" stroke-dasharray="2.5 1.8"'));
+  // base
   s.push(rect(P.base.y0,P.base.x1,P.base.y0,P.base.y1,'fill="none" stroke="var(--mut)" stroke-width="0.5"'));
   // mando
   s.push(rect(0,P.RW,0,P.RL,'fill="rgba(148,163,184,.3)" stroke="#64748b" stroke-width="0.5"'));
@@ -197,8 +197,8 @@ function topView(){
   s.push(txt(P.notch.x0-1,P.notch.y1+5,'paso cables','font-size="3.2" fill="var(--mut)"'));
   // servo: cuerpo, placa, eje, aspa
   s.push(rect(P.body.x0,P.body.x1,P.body.y0,P.body.y1,'fill="rgba(37,99,235,.25)" stroke="var(--blue)" stroke-width="0.55"'));
-  s.push(txt(P.body.x0+1,P.body.y1+5.5,'MG90S','font-size="3.6" fill="var(--blue)"'));
-  s.push(rect(P.plate.x0,P.plate.x1,P.plate.y0,P.plate.y1,'fill="rgba(37,99,235,.45)" stroke="var(--blue)" stroke-width="0.4"'));
+  s.push(txt(P.body.x0+1,P.body.y1+5.5,'MG90S de costado (cuerpo hacia +X)','font-size="3.6" fill="var(--blue)"'));
+  for (const f of P.fins) s.push(rect(f.x0,f.x1,f.y0,f.y1,'fill="rgba(37,99,235,.35)" stroke="var(--blue)" stroke-width="0.5"'));
   s.push(`<circle cx="${O+(P.horn.x0+P.horn.x1)/2}" cy="${O+P.PY}" r="2.2" fill="#0f172a"/>`);
   s.push(rect(P.horn.x0,P.horn.x1,P.horn.y0,P.horn.y1,'rx="1.2" fill="rgba(217,119,6,.35)" stroke="var(--amber)" stroke-width="0.7"'));
   s.push(txt(P.horn.x1+2,P.PY-P.R+4,'aspa original','font-size="3.6" fill="var(--amber)"'));

@@ -3,7 +3,7 @@
 Make a **Gaviota Elite RF awning remote** work with **Home Assistant**, without modifying
 the remote: a **micro servo (MG90S)** physically presses its ▲ / ▼ buttons with the
 servo's own **double horn**, driven by a **NodeMCU V3 (ESP8266)** running **ESPHome**.
-A two-part 3D-printed enclosure holds the remote, the sideways-mounted servo and the board.
+A 3D-printed **base** holds the remote and the ESP; the servo lies on its side on the base and is screwed by its mounting ears into two printed posts (no tape, no lid).
 
 No RF sniffing, no protocol decoding, no soldering to the remote: the remote stays
 intact inside the tray and keeps its own radio link to the awning motor. Pressing the
@@ -110,16 +110,13 @@ Paste `ha/cover_toldo.yaml` (or copy it into a package):
 
 | File | Print orientation | Notes |
 |---|---|---|
-| `cad/stl/lid.stl` | **open side up** (inside face up) | servo cradle: plate with a rectangular body window, 2 slotted M2 ear holes, 2 ribs, wire pass, ESP bay |
-| `cad/stl/base.stl` | as modelled | remote tray (insert the remote lengthwise from the open end), ESP 58×31 bay, USB cable slot |
+| `cad/stl/base.stl` | as modelled | remote tray (insert the remote lengthwise from the open end), ESP 58×31 bay, USB-C cable slot (bottom of the end wall), two cantilevered servo posts with slotted M2 pilot holes |
 
-PLA or PETG, 0.2 mm layers, 3 perimeters, 20 % infill. The lid snaps over the base with
-a 0.4 mm collar clearance and a 0.4 mm step. Re-export after changing parameters:
+PLA or PETG, 0.2 mm layers, 3 perimeters, 20 % infill. Re-export after changing parameters:
 
 ```
 openscad -o cad/stl/base.stl -D 'part="base"' cad/carcasa.scad
-openscad -o cad/stl/lid.stl  -D 'part="lid"'  cad/carcasa.scad
-openscad -D 'part="demo"' cad/carcasa.scad    # assembled preview + echoed check numbers
+openscad -o demo.stl -D 'part="demo"' cad/carcasa.scad   # assembled preview (not for printing)
 ```
 
 ### Customising the CAD (`cad/carcasa.scad`)
@@ -129,7 +126,8 @@ openscad -D 'part="demo"' cad/carcasa.scad    # assembled preview + echoed check
 | Remote | `RL`, `RW`, `RT` (length, width, thickness), `BTN_UP`, `BTN_PAUSE`, `BTN_DN` (button centres from the top edge), `BTN_PROTRUDE`, `X_COL` (button column X) |
 | Printing | `clear`, `wall`, `floor_t`, `top_t`, `collar` |
 | MG90S datasheet | `SG_LEN`, `SG_WID`, `SG_HGT`, `SG_SHAFT`, `SG_EAR_BOT`, `SG_EAR_T`, `SG_EAR_SEP`, `SG_SHAFT_OFF`, `SG_BACK_GAP` |
-| Mechanism | `ZP` (pivot height above the button face), `TRAVEL` (button press depth), `R_HORN` (half length of the double horn) |
+| Servo placement | `PIVOT_X`, `SG_FACE_X`, `SG_BASE_Z` (body bottom = face + 2 mm), `SHORT_END_DOWN` (shaft 5.8 mm from the short end), `R_HORN`, `TRAVEL`, `EAR_Z` (ear hole height, 0 = auto), `EAR_SLOT` |
+| Servo mount | `POST_T`, `FIN_Y`, `FIN_Z0`, `FIN_Z1`, `HOLD_D`, `HOLD_DEPTH` — two posts hanging from the right block over the remote (1.5 mm above its face) with M2 self-tapping pilot holes; the ear tabs sit between the servo body and the posts |
 
 The model `echo()`es the sweep angle, the servo angles and where each horn tip lands, so
 you can check `|tip_Y − BTN_Y| < 4 mm` before printing. CAD comments are in Spanish.
@@ -148,13 +146,12 @@ you can check `|tip_Y − BTN_Y| < 4 mm` before printing. CAD comments are in Sp
 ├── ha/
 │   └── cover_toldo.yaml          optional template cover for Home Assistant
 └── cad/
-    ├── carcasa.scad              parametric OpenSCAD model (base + lid)
+    ├── carcasa.scad              parametric OpenSCAD model (base + servo posts)
     ├── corte.scad                cross-section debug slice
     ├── vista-mecanismo.html      side section + top view diagram
     ├── conexion-servo.html       wiring diagram
     └── stl/
-        ├── base.stl
-        └── lid.stl
+        └── base.stl
 ```
 
 ## Limitations
@@ -164,4 +161,7 @@ you can check `|tip_Y − BTN_Y| < 4 mm` before printing. CAD comments are in Sp
 - The servo stalls while pressing; keep the hold at ~0.8 s (max 1–2 s) and give the
   servo its own 5 V supply if the board browns out.
 - The 3D model's servo numbers come from the TowerPro MG90S datasheet; clones may vary
-  slightly — the ear holes are ±1.5 mm slots on purpose.
+  slightly — the ear holes are ±2 mm slots on purpose.
+- Servo mounting order: slide the servo in from above with the horn off, ears against
+  the two posts, drive 2 × M2 self-tapping screws from the left through the ears, then
+  fit the double horn with its centre screw.
