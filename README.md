@@ -149,6 +149,7 @@ you can check `|tip_Y − BTN_Y| < 4 mm` before printing. CAD comments are in Sp
     ├── carcasa.scad              parametric OpenSCAD model (base + servo posts)
     ├── corte.scad                cross-section debug slice
     ├── vista-mecanismo.html      side section + top view diagram
+    ├── visor-3d.html             interactive 3D viewer of base.stl (drag/zoom, fit ghosts)
     ├── conexion-servo.html       wiring diagram
     └── stl/
         └── base.stl
