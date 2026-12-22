@@ -1,0 +1,167 @@
+# Gaviota Awning Automation — ESP8266 + MG90S servo pressing a Gaviota Elite remote
+
+Make a **Gaviota Elite RF awning remote** work with **Home Assistant**, without modifying
+the remote: a **micro servo (MG90S)** physically presses its ▲ / ▼ buttons with the
+servo's own **double horn**, driven by a **NodeMCU V3 (ESP8266)** running **ESPHome**.
+A two-part 3D-printed enclosure holds the remote, the sideways-mounted servo and the board.
+
+No RF sniffing, no protocol decoding, no soldering to the remote: the remote stays
+intact inside the tray and keeps its own radio link to the awning motor. Pressing the
+physical buttons means it works on **whatever channel/frequency the remote is set to**
+(the long ◁ ▷ channel button is left untouched).
+
+## Features
+
+- Two actions in Home Assistant and in the node's own web page: **Close awning (▲)**
+  and **Open awning (▼)**, plus an optional `cover` entity (`ha/cover_toldo.yaml`).
+- **Live tuning from the web UI / HA**: servo angle for each button, rest angle and
+  hold time are `number` entities stored in flash (no recompile to calibrate).
+- **Parametric OpenSCAD enclosure** (`cad/carcasa.scad`): remote tray, ESP bay, servo
+  cradle sized from the MG90S datasheet, swept-horn clearance, printable without supports.
+- No credentials in this repo: WiFi/OTA secrets go in `firmware/secrets.yaml`
+  (git-ignored); see `firmware/secrets.yaml.example`.
+
+## Bill of materials
+
+| Qty | Part |
+|---|---|
+| 1 | NodeMCU V3 ESP8266 (CH340) + 5 V ≥ 1 A USB charger + micro-USB cable |
+| 1 | MG90S micro servo (metal gear) with its stock **double horn** and screw |
+| 1 | Gaviota Elite awning remote (125 × 45 × 15 mm in this build; 15/16 channels) |
+| 2 | M2×8 screws for the servo ears |
+| 1 | 470–1000 µF electrolytic capacitor across 5 V / GND next to the servo |
+| 3 | female-to-male dupont wires (servo connector → board pins) |
+| — | ~45 g PLA/PETG, 0.2 mm layers (lid ~30 g, base ~15 g) |
+
+## How the mechanism works (servo on its side)
+
+The servo lies **sideways**: its output shaft is **horizontal, along the remote's width**,
+above the pause (□) button; the double horn swings in the remote's length–height plane.
+
+| Position | Servo angle | Result |
+|---|---|---|
+| Rest | 90° | horn horizontal, ~8 mm above the button face — touches nothing |
+| **Close awning** | 114° | left arm goes down and presses **▲**; hold 800 ms; back to 90° |
+| **Open awning** | 38° | right arm goes down and presses **▼**; hold 800 ms; back to 90° |
+
+- The opposite arm of the double horn rises by the same amount; the lid cavity is sized
+  for the swept envelope (`pivot_z + R·sin θ + half height`).
+- The pause button is never pressed: releasing the button is what stops the motor.
+- **The angles are specific to my build.** Button centres were estimated at 42.5 / 57 /
+  71 mm from the top edge of the remote, horn radius R = 16 mm, pivot 8 mm above the
+  button face; the 114° / 38° / 90° / 800 ms values were calibrated on the bench for my
+  remote and servo. **Measure your remote and horn** and tune with the web numbers (below).
+
+### PWM range trap (if the horn falls short)
+
+`servo:` uses `min_level: 3%` / `idle_level: 7.5%` / `max_level: 12%` (600 / 1500 /
+2400 µs). With the usual 5 %–10 % (1000–2000 µs) an MG90S (~500–2500 µs for 180°) only
+turns about half the commanded angle — the horn touches the button without pressing it.
+After widening, degrees map cleanly: `servo.write level = (deg − 90) / 90`.
+
+## Wiring — MG90S to NodeMCU V3
+
+| Servo wire | NodeMCU V3 pin | Note |
+|---|---|---|
+| brown / black | **GND** | common ground |
+| red | **VU** or **VIN** | 5 V from USB — never 3V3 |
+| orange / yellow | **D5** (GPIO14) | PWM signal |
+
+Add the 470–1000 µF capacitor between 5 V and GND close to the servo. Power the board
+from a 5 V ≥ 1 A USB charger. If the servo twitches or resets the board, power the
+servo from a separate 5 V supply with a common ground. Wiring diagram:
+`cad/conexion-servo.html`.
+
+## Firmware (ESPHome)
+
+1. Edit `firmware/secrets.yaml.example` → copy to `firmware/secrets.yaml` and fill your
+   WiFi SSID/password and an OTA password (used for OTA uploads and the fallback AP).
+2. Flash: `esphome run firmware/toldo-gaviota.yaml`.
+3. Home Assistant discovers the node (ESPHome integration). Entities (rename the `name:`
+   fields to English in your copy if you prefer other labels):
+
+| Entity | Meaning |
+|---|---|
+| `button.toldo_gaviota_cerrar_toldo` | presses ▲ — closes/retracts the awning |
+| `button.toldo_gaviota_abrir_toldo` | presses ▼ — opens/extends the awning |
+| `number.toldo_gaviota_cerrar_angulo` | servo angle for ▲ (default 114°) |
+| `number.toldo_gaviota_abrir_angulo` | servo angle for ▼ (default 38°) |
+| `number.toldo_gaviota_reposo_angulo` | rest angle (default 90°) — moves the horn immediately when changed |
+| `number.toldo_gaviota_mantener_pulsado` | hold time in ms (default 800) |
+
+Calibration recipe: change a number, press the matching button, watch the horn. Values
+are stored in flash and survive reboots/OTA. If an action does the opposite, invert the
+corresponding angle around 90°. If even ±60° does not reach a button, the geometry
+(button position / horn radius) needs fixing in the OpenSCAD model, not the numbers.
+
+The node also serves a small web page at `http://<device-ip>/` with the buttons and the
+four numbers (no password by default — add `web_server: auth:` if you expose it).
+
+## Home Assistant `cover` (optional)
+
+Paste `ha/cover_toldo.yaml` (or copy it into a package):
+
+- `open_cover` → presses **Abrir toldo** (▼)
+- `close_cover` → presses **Cerrar toldo** (▲)
+- `optimistic: true` — no position feedback. A physical press of the remote desyncs
+  the state; that is expected. No `stop_cover`: the horn releases after the hold time.
+
+## 3D-printed enclosure
+
+| File | Print orientation | Notes |
+|---|---|---|
+| `cad/stl/lid.stl` | **open side up** (inside face up) | servo cradle: plate with a rectangular body window, 2 slotted M2 ear holes, 2 ribs, wire pass, ESP bay |
+| `cad/stl/base.stl` | as modelled | remote tray (insert the remote lengthwise from the open end), ESP 58×31 bay, USB cable slot |
+
+PLA or PETG, 0.2 mm layers, 3 perimeters, 20 % infill. The lid snaps over the base with
+a 0.4 mm collar clearance and a 0.4 mm step. Re-export after changing parameters:
+
+```
+openscad -o cad/stl/base.stl -D 'part="base"' cad/carcasa.scad
+openscad -o cad/stl/lid.stl  -D 'part="lid"'  cad/carcasa.scad
+openscad -D 'part="demo"' cad/carcasa.scad    # assembled preview + echoed check numbers
+```
+
+### Customising the CAD (`cad/carcasa.scad`)
+
+| Group | Parameters (top of file) |
+|---|---|
+| Remote | `RL`, `RW`, `RT` (length, width, thickness), `BTN_UP`, `BTN_PAUSE`, `BTN_DN` (button centres from the top edge), `BTN_PROTRUDE`, `X_COL` (button column X) |
+| Printing | `clear`, `wall`, `floor_t`, `top_t`, `collar` |
+| MG90S datasheet | `SG_LEN`, `SG_WID`, `SG_HGT`, `SG_SHAFT`, `SG_EAR_BOT`, `SG_EAR_T`, `SG_EAR_SEP`, `SG_SHAFT_OFF`, `SG_BACK_GAP` |
+| Mechanism | `ZP` (pivot height above the button face), `TRAVEL` (button press depth), `R_HORN` (half length of the double horn) |
+
+The model `echo()`es the sweep angle, the servo angles and where each horn tip lands, so
+you can check `|tip_Y − BTN_Y| < 4 mm` before printing. CAD comments are in Spanish.
+`cad/corte.scad` is a debug cross-section helper (`-D 'corte_x=13.5'`); diagrams
+(`cad/vista-mecanismo.html`) are labelled in Spanish too.
+
+## Repo layout
+
+```
+.
+├── README.md
+├── .gitignore
+├── firmware/
+│   ├── toldo-gaviota.yaml        ESPHome node (buttons + tuning numbers)
+│   └── secrets.yaml.example      copy to secrets.yaml (git-ignored)
+├── ha/
+│   └── cover_toldo.yaml          optional template cover for Home Assistant
+└── cad/
+    ├── carcasa.scad              parametric OpenSCAD model (base + lid)
+    ├── corte.scad                cross-section debug slice
+    ├── vista-mecanismo.html      side section + top view diagram
+    ├── conexion-servo.html       wiring diagram
+    └── stl/
+        ├── base.stl
+        └── lid.stl
+```
+
+## Limitations
+
+- No position feedback: Home Assistant state is optimistic; the physical remote's own
+  state is separate.
+- The servo stalls while pressing; keep the hold at ~0.8 s (max 1–2 s) and give the
+  servo its own 5 V supply if the board browns out.
+- The 3D model's servo numbers come from the TowerPro MG90S datasheet; clones may vary
+  slightly — the ear holes are ±1.5 mm slots on purpose.

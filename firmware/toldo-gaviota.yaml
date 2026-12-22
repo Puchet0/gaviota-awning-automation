@@ -1,0 +1,173 @@
+# ============================================================
+#  Gaviota awning — ESPHome node
+#  ESP8266 NodeMCU V3 + MG90S servo pressing a Gaviota Elite remote
+#  (servo sideways: output shaft horizontal across the remote width,
+#   double horn above the pause button; see README for the mechanism)
+#
+#  Local web UI (http://<device-ip>/) and Home Assistant expose:
+#    buttons: Cerrar toldo / Abrir toldo      (Close awning / Open awning)
+#    numbers: Cerrar angulo / Abrir angulo / Reposo angulo / Mantener pulsado
+#             (tuning values, stored in flash; survive reboot + OTA)
+#
+#  Angles are for THIS build (tuned on the bench): 114° close, 38° open, 90° rest,
+#  800 ms hold. Re-calibrate from the web numbers for your remote/servo.
+#
+#  Servo degrees: 0 = min_level (600us), 90 = idle_level (1500us), 180 = max_level (2400us)
+#  servo.write level = (degrees - 90) / 90
+#  PWM RANGE: keep min 3% / idle 7.5% / max 12%. With 5%..10% the MG90S (≈500–2500 us)
+#  turns only half the angle and the horn touches the button without pressing it.
+# ============================================================
+
+substitutions:
+  nombre: toldo-gaviota        # node name (entity prefix in HA)
+  pin_servo: D5                # GPIO14 -> servo orange/yellow signal wire
+  cerrar_inicial: "114.0"      # angle that presses ▲ (close awning) — my build
+  abrir_inicial: "38.0"        # angle that presses ▼ (open awning)  — my build
+  reposo_inicial: "90"         # horn horizontal
+  mantener_inicial: "800"      # ms the remote button stays pressed
+
+esphome:
+  name: ${nombre}
+  friendly_name: Toldo Gaviota
+
+esp8266:
+  board: nodemcuv2
+
+# Credentials: copy secrets.yaml.example to secrets.yaml (git-ignored) and fill it.
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:                          # fallback AP if WiFi fails (password = ota_password)
+    ssid: "Toldo-Gaviota Fallback"
+    password: !secret ota_password
+
+captive_portal:
+
+logger:
+
+api:
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+web_server:
+  port: 80
+  # For a protected web UI add:  auth: { username: admin, password: !secret ota_password }
+
+# ---------------- SERVO ----------------
+output:
+  - platform: esp8266_pwm
+    id: servo_pwm
+    pin: ${pin_servo}
+    frequency: 50Hz
+
+servo:
+  id: aspa
+  output: servo_pwm
+  idle_level: 7.5%      # 90 deg = rest (1500 us)
+  min_level: 3%         # 0 deg  (600 us)   <- full PWM range (5..10% was too narrow)
+  max_level: 12%        # 180 deg (2400 us)
+  restore: true         # at boot go back to the last rest position (no jerks)
+  auto_detach_time: 0s  # keep holding while the button is pressed
+
+# ---------------- TUNING NUMBERS (web UI + HA) ----------------
+number:
+  - platform: template
+    id: num_cerrar
+    name: "Cerrar angulo"
+    optimistic: true
+    restore_value: true
+    initial_value: ${cerrar_inicial}
+    min_value: 90
+    max_value: 180
+    step: 0.5
+    mode: box
+    unit_of_measurement: "°"
+    icon: "mdi:window-shutter"
+
+  - platform: template
+    id: num_abrir
+    name: "Abrir angulo"
+    optimistic: true
+    restore_value: true
+    initial_value: ${abrir_inicial}
+    min_value: 0
+    max_value: 90
+    step: 0.5
+    mode: box
+    unit_of_measurement: "°"
+    icon: "mdi:window-shutter-open"
+
+  - platform: template
+    id: num_reposo
+    name: "Reposo angulo"
+    optimistic: true
+    restore_value: true
+    initial_value: ${reposo_inicial}
+    min_value: 50
+    max_value: 130
+    step: 0.5
+    mode: box
+    unit_of_measurement: "°"
+    icon: "mdi:angle-acute"
+    set_action:                  # changing the rest angle moves the horn right away
+      - servo.write:
+          id: aspa
+          level: !lambda 'return (x - 90.0f) / 90.0f;'
+
+  - platform: template
+    id: num_mantener
+    name: "Mantener pulsado"
+    optimistic: true
+    restore_value: true
+    initial_value: ${mantener_inicial}
+    min_value: 100
+    max_value: 3000
+    step: 50
+    mode: box
+    unit_of_measurement: "ms"
+    icon: "mdi:timer-outline"
+
+# ---------------- BUTTONS ----------------
+button:
+  - platform: template
+    name: "Cerrar toldo"
+    id: b_cerrar
+    icon: "mdi:window-shutter"
+    on_press:
+      - script.execute: pulsa_cerrar
+
+  - platform: template
+    name: "Abrir toldo"
+    id: b_abrir
+    icon: "mdi:window-shutter-open"
+    on_press:
+      - script.execute: pulsa_abrir
+
+script:
+  - id: pulsa_cerrar
+    then:
+      - servo.write:
+          id: aspa
+          level: !lambda 'return (id(num_cerrar).state - 90.0f) / 90.0f;'
+      - delay: !lambda 'return (uint32_t) id(num_mantener).state;'
+      - servo.write:
+          id: aspa
+          level: !lambda 'return (id(num_reposo).state - 90.0f) / 90.0f;'
+
+  - id: pulsa_abrir
+    then:
+      - servo.write:
+          id: aspa
+          level: !lambda 'return (id(num_abrir).state - 90.0f) / 90.0f;'
+      - delay: !lambda 'return (uint32_t) id(num_mantener).state;'
+      - servo.write:
+          id: aspa
+          level: !lambda 'return (id(num_reposo).state - 90.0f) / 90.0f;'
+
+# ---------------- SENSOR ----------------
+text_sensor:
+  - platform: wifi_info
+    ip_address:
+      name: "IP"

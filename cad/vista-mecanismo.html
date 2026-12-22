@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toldo Gaviota · mecanismo y carcasa</title>
+<style>
+  :root{--bg:#f7f8fa;--fg:#18212b;--mut:#5b6b7d;--card:#ffffff;--line:#d5dde6;
+        --amber:#d97706;--teal:#0f766e;--rose:#be123c;--blue:#2563eb;--green:#15803d}
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#10151b;--fg:#e6edf5;--mut:#93a3b5;--card:#161d26;--line:#2a3644}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+  main{max-width:1250px;margin:0 auto;padding:18px 16px 40px}
+  h1{font-size:20px;margin:0 0 2px}
+  .sub{color:var(--mut);margin:0 0 14px}
+  .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .card h2{font-size:14px;margin:0 0 6px;letter-spacing:.02em;text-transform:uppercase;color:var(--mut)}
+  svg{width:100%;height:auto;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 16px;margin-top:8px;font-size:12.5px;color:var(--mut)}
+  .legend i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  td{padding:3px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+  td:first-child{color:var(--mut);white-space:nowrap}
+  code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace}
+  .ok{color:var(--green);font-weight:600}
+  .warn{color:var(--amber);font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Toldo Gaviota — mecanismo con MG90S y carcasa 3D</h1>
+  <p class="sub">Mando Elite 125 × 45 × 15 mm · servo MG90S con eje horizontal sobre el botón pausa · aspa = brazo doble original (32 mm) · NodeMCU V3 en anexo lateral</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Vista lateral (corte por el eje del servo)</h2>
+      <div id="side"></div>
+      <div class="legend">
+        <span><i style="background:#94a3b8"></i>mando</span>
+        <span><i style="background:rgba(37,99,235,.35);border:1px solid var(--blue)"></i>MG90S</span>
+        <span><i style="background:rgba(217,119,6,.35);border:1px solid var(--amber)"></i>aspa en reposo</span>
+        <span><i style="background:rgba(15,118,110,.35);border:1px solid var(--teal)"></i>pulsando ▲</span>
+        <span><i style="background:rgba(190,18,60,.3);border:1px solid var(--rose)"></i>pulsando ▼</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Vista superior (planta)</h2>
+      <div id="top"></div>
+      <div class="legend">
+        <span><i style="background:rgba(37,99,235,.35);border:1px solid var(--blue)"></i>servo + placa</span>
+        <span><i style="background:rgba(21,128,61,.25);border:1px solid var(--green)"></i>NodeMCU V3</span>
+        <span><i style="background:rgba(217,119,6,.35);border:1px solid var(--amber)"></i>aspa original</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid" style="margin-top:14px;grid-template-columns:1fr 1fr">
+    <section class="card">
+      <h2>Números del mecanismo</h2>
+      <table>
+        <tr><td>Centros de botones desde el borde superior</td><td><b>▲ 42.5 · □ 57 · ▼ 71 mm</b> <span class="warn">(estimado de foto, verificar con regla)</span></td></tr>
+        <tr><td>Eje del servo (pivote)</td><td>Y = 57 mm (sobre la pausa), Z = 8 mm sobre la cara de botones (Z=23 en el modelo)</td></tr>
+        <tr><td>Aspa (brazo doble original)</td><td>radio <b>16 mm</b> (largo 32 mm) — <b>no se imprime</b></td></tr>
+        <tr><td>Giro desde reposo</td><td><b>±29.2°</b> (punta cae a Y=43.0 y Y=71.0, sobre ▲ y ▼)</td></tr>
+        <tr><td>Ángulo servo (0–180)</td><td>reposo <b>90°</b> · arriba <b>119.2°</b> · abajo <b>60.8°</b></td></tr>
+        <tr><td>Caja exterior</td><td>tapa 98.2 × 130.2 × 47.5 mm · base 84.7 × 129.8 × 18 mm</td></tr>
+        <tr><td>Mando</td><td>se desliza en la bandeja desde el extremo inferior (con la tapa fuera)</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Cómo pulsar</h2>
+      <table>
+        <tr><td>1</td><td>Reposo: aspa horizontal, 8 mm sobre la cara (no toca nada).</td></tr>
+        <tr><td>2</td><td>Girar a <b>119.2°</b> → extremo izquierdo baja y pulsa <b>▲</b>. Mantener 0.8 s.</td></tr>
+        <tr><td>3</td><td>Volver a <b>90°</b> → el mando deja de subir (suelta el botón).</td></tr>
+        <tr><td>4</td><td>Girar a <b>60.8°</b> → extremo derecho baja y pulsa <b>▼</b>. Mantener 0.8 s.</td></tr>
+        <tr><td>5</td><td>Volver a <b>90°</b>. La pausa (□) no se toca: soltar = parar.</td></tr>
+      </table>
+      <p style="font-size:12.5px;color:var(--mut);margin:8px 0 0">Si el mando hace lo contrario, intercambia los dos ángulos en el YAML (<code>0.662</code> ↔ <code>0.338</code>).</p>
+    </section>
+  </div>
+</main>
+
+<script>
+const P = {
+  RL:125, RW:45, RT:15,
+  btn:[{y:42.5,l:'▲'},{y:57,l:'□'},{y:71,l:'▼'}],
+  longBtn:85,
+  ZP:8, PY:57, PZ:23, R:16, TH:29.18,
+  body:{y0:50.8,y1:63.2,z0:17.2,z1:40.0,x0:-8.7,x1:19.7},
+  plate:{y0:40,y1:74,z0:16,z1:44.5,x0:12.3,x1:14.7},
+  lid:{x0:-13.1,y0:-5.2,y1:130.2,z0:7,z1:44.5,x1:85.1},
+  base:{y0:-2.4,y1:127.4,z0:-3,z1:15,x1:82.3},
+  ann:{x0:47.4,x1:79.9,y0:0,y1:62},
+  esp:{x0:48.5,x1:79.5,y0:1,y1:59},
+  horn:{x0:19.7,x1:22.2,y0:41.0,y1:73.0,z0:21.0,z1:25.0},
+  notch:{x0:43,x1:49.4,y0:20,y1:34},
+  usb:{x0:57,x1:70}
+};
+const esc = s => String(s);
+
+/* ---------- VISTA LATERAL : (Y,Z) -> svg (6+Y, 52-Z) ---------- */
+function sideView(){
+  const OX=6, OZ=52;
+  const pt=(y,z)=>`${(OX+y).toFixed(1)},${(OZ-z).toFixed(1)}`;
+  const rect=(y0,y1,z0,z1,attrs='')=>{
+    const w=y1-y0, h=z1-z0;
+    return `<rect x="${(OX+y0).toFixed(1)}" y="${(OZ-z1).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" ${attrs}/>`;
+  };
+  const txt=(y,z,s,attrs='')=>`<text x="${(OX+y).toFixed(1)}" y="${(OZ-z).toFixed(1)}" font-size="4.2" fill="currentColor" ${attrs}>${s}</text>`;
+  let s=[];
+  s.push(`<svg viewBox="-2 -6 158 72" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="corte lateral">`);
+  // tapa y base
+  s.push(rect(P.lid.y0,P.lid.y1,P.lid.z0,P.lid.z1,'fill="none" stroke="var(--mut)" stroke-width="0.5" stroke-dasharray="2.5 1.8"'));
+  s.push(txt(P.lid.y0+1, P.lid.z1-4.5,'tapa (cavidad interior)', 'fill="var(--mut)"'));
+  s.push(rect(P.base.y0,P.base.y1,P.base.z0,P.base.z1,'fill="none" stroke="var(--mut)" stroke-width="0.5"'));
+  // mando
+  s.push(rect(0,P.RL,0,P.RT,'fill="rgba(148,163,184,.35)" stroke="#64748b" stroke-width="0.5"'));
+  s.push(txt(3,5.5,'MANDO GAVIOTA ELITE  125 × 15'));
+  // botones
+  for(const b of P.btn){
+    s.push(rect(b.y-5,b.y+5,P.RT,P.RT+1.6,'fill="#475569" stroke="#0f172a" stroke-width="0.3"'));
+    s.push(txt(b.y-2.2,P.RT+6.5,b.l,'font-size="5.2" text-anchor="middle" font-weight="700"'));
+  }
+  s.push(rect(P.longBtn-15,P.longBtn+15,P.RT,P.RT+1.4,'fill="#64748b"'));
+  s.push(txt(P.longBtn-14,P.RT+6,'◁ ▷ canal','font-size="3.8" fill="var(--mut)"'));
+  // placa (detras del aspa)
+  s.push(rect(P.plate.y0,P.plate.y1,P.plate.z0,P.plate.z1,'fill="none" stroke="var(--blue)" stroke-width="0.45" stroke-dasharray="1.6 1.4"'));
+  s.push(txt(P.plate.y0+0.5,P.plate.z0+3.2,'placa servo','font-size="3.6" fill="var(--blue)"'));
+  // cuerpo servo
+  s.push(rect(P.body.y0,P.body.y1,P.body.z0,P.body.z1,'fill="rgba(37,99,235,.22)" stroke="var(--blue)" stroke-width="0.55"'));
+  s.push(txt(P.body.y0+1.2,P.body.z0+4,'MG90S','font-size="3.8" fill="var(--blue)"'));
+  // eje
+  s.push(`<circle cx="${OX+P.PY}" cy="${OZ-P.PZ}" r="2" fill="#0f172a"/>`);
+  // aspas (rotacion alrededor del pivote; +ang = hacia ▲)
+  const bar = (ang,stroke,fill)=>{
+    return `<g transform="translate(${OX+P.PY},${OZ-P.PZ}) scale(1,-1) rotate(${ang})">
+      <rect x="${-P.R}" y="-2" width="${2*P.R}" height="4" rx="2"
+            fill="${fill}" stroke="${stroke}" stroke-width="0.7"/></g>`;
+  };
+  s.push(bar(0,'var(--amber)','rgba(217,119,6,.22)'));
+  s.push(bar(P.TH,'var(--teal)','rgba(15,118,110,.22)'));
+  s.push(bar(-P.TH,'var(--rose)','rgba(190,18,60,.18)'));
+  // textos de giro
+  s.push(txt(98,33,'reposo 0°','fill="var(--amber)"'));
+  s.push(txt(78,24,'▲ +29.2°','fill="var(--teal)"'));
+  s.push(txt(78,12.5,'▼ −29.2°','fill="var(--rose)"'));
+  // ZP
+  s.push(`<line x1="${OX+96}" y1="${OZ-15}" x2="${OX+96}" y2="${OZ-23}" stroke="var(--mut)" stroke-width="0.4" stroke-dasharray="1.2 1.2"/>`);
+  s.push(`<line x1="${OX+93}" y1="${OZ-15}" x2="${OX+99}" y2="${OZ-15}" stroke="var(--mut)" stroke-width="0.4"/>`);
+  s.push(`<line x1="${OX+93}" y1="${OZ-23}" x2="${OX+99}" y2="${OZ-23}" stroke="var(--mut)" stroke-width="0.4"/>`);
+  s.push(txt(98,18,'ZP 8','fill="var(--mut)"'));
+  // cotas Y de botones
+  for(const b of P.btn){
+    s.push(`<line x1="${OX+b.y}" y1="${OZ-1}" x2="${OX+b.y}" y2="${OZ+7}" stroke="var(--mut)" stroke-width="0.3" stroke-dasharray="1 1"/>`);
+    s.push(txt(b.y-2.2,-6.4,`${b.y}`,'font-size="3.6" fill="var(--mut)" text-anchor="middle"'));
+  }
+  s.push(txt(2,-6.4,'mm desde el borde superior →','font-size="3.6" fill="var(--mut)"'));
+  s.push('</svg>');
+  return s.join('');
+}
+
+/* ---------- VISTA SUPERIOR : (X,Y) -> svg (4+X, 4+Y) ---------- */
+function topView(){
+  const O=4;
+  const rect=(x0,x1,y0,y1,attrs='')=>{
+    return `<rect x="${(O+x0).toFixed(1)}" y="${(O+y0).toFixed(1)}" width="${(x1-x0).toFixed(1)}" height="${(y1-y0).toFixed(1)}" ${attrs}/>`;
+  };
+  const txt=(x,y,s,attrs='')=>`<text x="${(O+x).toFixed(1)}" y="${(O+y).toFixed(1)}" font-size="4" fill="currentColor" ${attrs}>${s}</text>`;
+  let s=[];
+  s.push(`<svg viewBox="-6 -10 104 152" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="vista superior">`);
+  // tapa (contorno) y base
+  s.push(rect(P.lid.x0,P.lid.x1,-5.2,130.2,'fill="none" stroke="var(--mut)" stroke-width="0.5" stroke-dasharray="2.5 1.8"'));
+  s.push(rect(P.base.y0,P.base.x1,P.base.y0,P.base.y1,'fill="none" stroke="var(--mut)" stroke-width="0.5"'));
+  // mando
+  s.push(rect(0,P.RW,0,P.RL,'fill="rgba(148,163,184,.3)" stroke="#64748b" stroke-width="0.5"'));
+  for(const b of P.btn){
+    s.push(rect(P.RW/2-6,P.RW/2+6,b.y-5,b.y+5,'fill="#475569"'));
+    s.push(txt(P.RW/2-1.5,b.y+1.6,b.l,'fill="#fff" font-size="4.6" text-anchor="middle"'));
+  }
+  s.push(rect(P.longBtn-15,P.longBtn+15,P.RW/2-5,P.RW/2+5,'fill="#64748b"'));
+  // anexo + ESP
+  s.push(rect(P.ann.x0,P.ann.x1,P.ann.y0,P.ann.y1,'fill="none" stroke="var(--green)" stroke-width="0.5"'));
+  s.push(rect(P.esp.x0,P.esp.x1,P.esp.y0,P.esp.y1,'fill="rgba(21,128,61,.2)" stroke="var(--green)" stroke-width="0.5"'));
+  s.push(txt(P.esp.x0+2,P.esp.y0+12,'NodeMCU', 'fill="var(--green)"'));
+  s.push(txt(P.esp.x0+2,P.esp.y0+17.5,'V3 58×31', 'fill="var(--green)"'));
+  s.push(rect(P.usb.x0,P.usb.x1,-5,P.ann.y0,'fill="#f59e0b"'));
+  s.push(txt(P.usb.x0+0.5,-7.2,'USB 5V','font-size="3.4" fill="var(--amber)"'));
+  // paso de cables
+  s.push(rect(P.notch.x0,P.notch.x1,P.notch.y0,P.notch.y1,'fill="none" stroke="var(--mut)" stroke-width="0.4" stroke-dasharray="1.2 1.2"'));
+  s.push(txt(P.notch.x0-1,P.notch.y1+5,'paso cables','font-size="3.2" fill="var(--mut)"'));
+  // servo: cuerpo, placa, eje, aspa
+  s.push(rect(P.body.x0,P.body.x1,P.body.y0,P.body.y1,'fill="rgba(37,99,235,.25)" stroke="var(--blue)" stroke-width="0.55"'));
+  s.push(txt(P.body.x0+1,P.body.y1+5.5,'MG90S','font-size="3.6" fill="var(--blue)"'));
+  s.push(rect(P.plate.x0,P.plate.x1,P.plate.y0,P.plate.y1,'fill="rgba(37,99,235,.45)" stroke="var(--blue)" stroke-width="0.4"'));
+  s.push(`<circle cx="${O+(P.horn.x0+P.horn.x1)/2}" cy="${O+P.PY}" r="2.2" fill="#0f172a"/>`);
+  s.push(rect(P.horn.x0,P.horn.x1,P.horn.y0,P.horn.y1,'rx="1.2" fill="rgba(217,119,6,.35)" stroke="var(--amber)" stroke-width="0.7"'));
+  s.push(txt(P.horn.x1+2,P.PY-P.R+4,'aspa original','font-size="3.6" fill="var(--amber)"'));
+  s.push(txt(P.horn.x1+2,P.PY-P.R+9,'32 mm (reposo)','font-size="3.4" fill="var(--amber)"'));
+  // cotas
+  s.push(`<text x="${O-4}" y="${O+70}" font-size="3.4" fill="var(--mut)" transform="rotate(-90 ${O-4} ${O+70})" text-anchor="middle">125 mm</text>`);
+  s.push(txt(2,-1.2,'45 mm','font-size="3.4" fill="var(--mut)"'));
+  s.push('</svg>');
+  return s.join('');
+}
+
+document.getElementById('side').innerHTML = sideView();
+document.getElementById('top').innerHTML  = topView();
+</script>
+</body>
+</html>

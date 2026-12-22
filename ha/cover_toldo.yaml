@@ -1,0 +1,34 @@
+# Opcional: envolver los dos botones en una entidad "cover" (toldo/persiana)
+# que Home Assistant entiende (abrir / cerrar).
+# Pegar en configuration.yaml o en un paquete (packages/).
+# Cambia "toldo-gaviota" si le pusiste otro nombre al nodo ESPHome.
+#
+# Equivalencias:
+#   HA "Abrir"  (open_cover)  -> boton "Abrir toldo"  -> pulsa ▼ del mando
+#   HA "Cerrar" (close_cover) -> boton "Cerrar toldo" -> pulsa ▲ del mando
+
+cover:
+  - platform: template
+    covers:
+      toldo_gaviota:
+        friendly_name: "Toldo Gaviota"
+        device_class: awning
+        optimistic: true          # no hay sensor de posicion: HA asume el estado
+        open_cover:
+          - action: button.press
+            target:
+              entity_id: button.toldo_gaviota_abrir_toldo
+        close_cover:
+          - action: button.press
+            target:
+              entity_id: button.toldo_gaviota_cerrar_toldo
+        # No hay stop_cover: el servo suelta el boton a los 0.8 s y el motor se para solo.
+
+# Automatizaciones tipicas (crear por la UI, no hace falta YAML):
+#   - Atardecer (sunset):  cover.close_cover  toldo_gaviota
+#   - Amanecer (sunrise):  cover.open_cover   toldo_gaviota
+#   - Si hay alerta de viento: cover.close_cover (cerrar = recoger)
+#   - Boton fisico / voz:  action: cover.open_cover / cover.close_cover
+#
+# OJO: el mando Gaviota NO sabe que lo mueve un servo. Si alguien usa el mando
+# fisico, su estado y el de HA se desincronizan (el estado es optimista).

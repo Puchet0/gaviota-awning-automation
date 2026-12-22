@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  svg{width:100%;height:auto;display:block;font-family:inherit}
+  .t{fill:var(--foreground);font-size:13px}
+  .s{fill:var(--muted-foreground);font-size:11.5px}
+  .box{fill:none;stroke:var(--border);stroke-width:1.5}
+  .wire{fill:none;stroke-width:3.6;stroke-linecap:round}
+  .pin{fill:var(--card);stroke:var(--foreground);stroke-width:1.2}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 820 320" role="img" aria-label="Conexión del servo MG90S al NodeMCU V3">
+  <!-- ===== MG90S ===== -->
+  <rect x="14" y="40" width="150" height="220" rx="10" class="box"/>
+  <text x="89" y="66" text-anchor="middle" class="t" font-weight="600">MG90S</text>
+  <text x="89" y="82" text-anchor="middle" class="s">conector de 3 vías</text>
+  <!-- contactos -->
+  <rect x="54" y="100" width="90" height="160" rx="6" class="pin"/>
+  <circle cx="99" cy="130" r="9" fill="#c08552"/>
+  <circle cx="99" cy="174" r="9" fill="#e05a4f"/>
+  <circle cx="99" cy="218" r="9" fill="#f59e0b"/>
+  <text x="30" y="135" text-anchor="middle" class="t">1</text>
+  <text x="30" y="179" text-anchor="middle" class="t">2</text>
+  <text x="30" y="223" text-anchor="middle" class="t">3</text>
+
+  <!-- ===== cables (rectos) ===== -->
+  <line class="wire" stroke="#c08552" x1="108" y1="130" x2="556" y2="130"/>
+  <line class="wire" stroke="#e05a4f" x1="108" y1="174" x2="556" y2="174"/>
+  <line class="wire" stroke="#f59e0b" x1="108" y1="218" x2="556" y2="218"/>
+  <!-- etiquetas de cable -->
+  <text x="330" y="122" text-anchor="middle" class="s" fill="#c08552">marrón = GND (−)</text>
+  <text x="330" y="166" text-anchor="middle" class="s" fill="#e05a4f">rojo = 5 V (+)</text>
+  <text x="330" y="210" text-anchor="middle" class="s" fill="#f59e0b">naranja = señal PWM</text>
+
+  <!-- ===== NodeMCU V3 ===== -->
+  <rect x="540" y="40" width="266" height="220" rx="10" class="box"/>
+  <text x="673" y="66" text-anchor="middle" class="t" font-weight="600">NodeMCU V3</text>
+  <text x="673" y="82" text-anchor="middle" class="s">ESP8266 · fila de pines</text>
+  <!-- pines -->
+  <rect x="522" y="121" width="72" height="18" rx="3" class="pin"/>
+  <rect x="522" y="165" width="72" height="18" rx="3" class="pin"/>
+  <rect x="522" y="209" width="72" height="18" rx="3" class="pin"/>
+  <text x="606" y="135" class="t" font-weight="600">GND</text>
+  <text x="606" y="179" class="t" font-weight="600">VU o VIN</text>
+  <text x="606" y="194" class="s">pin de 5 V del USB</text>
+  <text x="606" y="223" class="t" font-weight="600">D5</text>
+  <text x="630" y="223" class="s">(GPIO14 · PWM)</text>
+
+  <!-- USB -->
+  <rect x="620" y="270" width="110" height="26" rx="4" class="pin"/>
+  <text x="675" y="287" text-anchor="middle" class="s">USB 5 V ≥ 1 A</text>
+  <line x1="675" y1="261" x2="675" y2="270" stroke="var(--muted-foreground)" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+  <!-- nota condensador -->
+  <text x="14" y="290" class="s">Condensador 470–1000 µF: pata + al cable rojo (5 V), pata − al marrón (GND),</text>
+  <text x="14" y="306" class="s">lo más cerca posible del servo. Evita que el servo reinicie la placa al arrancar.</text>
+</svg>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# ESPHome / local secrets -- never commit
+secrets.yaml
+**/secrets.yaml
+.esphome/
+**/.esphome/
+# misc
+__pycache__/
+*.log
+.DS_Store
