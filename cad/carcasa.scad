@@ -109,13 +109,24 @@ USB_Z0 = ESP_PED - 0.5;  USB_Z1 = ESP_PED + 8.5;   // 1.5..10.5 (conector a z 3.
 LID_T   = 2.5;                 // espesor de la placa
 LID_Z0  = RT + 2.5;            // 17.5: cara inferior de la placa (0,5 sobre los labios)
 LID_Z1  = LID_Z0 + LID_T;      // 20.0
-LID_SK  = 5.0;                 // faldon: baja 5 mm por fuera de la base
+LID_SK  = 8.0;                 // faldon: baja 8 mm por fuera de la base (aloja los clips)
 LID_CL  = 0.4;                 // holgura del faldon sobre la pared de la base
 WIN_X0  = 18.5; WIN_X1 = 51.5; // hueco del servo/aspa en la placa
 WIN_Y0  = 39;   WIN_Y1 = 75;
 // capota para cubrir el servo: paredes de wall alrededor del hueco + techo
 LID_CEIL = SG_BASE_Z + SG_LEN + 1.5;   // 41.3: cara inferior del techo de la capota (servo 39.8 + 1.5)
 LID_TOP  = LID_CEIL + LID_T;           // 43.8: altura total en la zona del servo
+// --- clips de encaje tapa-base (6: 2 por lado largo + 2 en la pared +Y) ---
+CLIP_D    = 0.75;              // cuanto sobresale el clip del faldon (= profundidad del alojamiento)
+CLIP_L    = 8.0;               // largo del clip a lo largo de la pared
+CLIP_Z0   = 10.3;              // clip: z 10.3..12.7
+CLIP_Z1   = 12.7;
+CLIP_CH   = 0.6;               // chaflan de entrada / salida (mm)
+POCK_D    = 0.75;              // profundidad del alojamiento en la pared de la base
+POCK_Z0   = 9.9;               // alojamiento: z 9.9..13.1 -> deja un puente de 1.9 mm hasta el borde (15)
+POCK_Z1   = 13.1;
+CLIP_SIDE_Y = [26, 104];       // clips en las paredes largas (izq. y der.)
+CLIP_END_X  = [18, 58];        // clips en la pared +Y
 LIP_W   = 1.5;                 // labios de retencion del mando (ancho sobre el mando)
 LIP_Z0  = RT + 0.4;            // 15.4: 0,4 sobre la cara del mando
 LIP_Z1  = RT + 1.8;            // 16.8: por debajo del cuerpo del servo (17)
@@ -157,6 +168,14 @@ module base() {
             box(ANN_X0, ANN_X1, 0, RL, 0, RT+2);
             // ranura de cable USB (pared -Y): 19 mm de ancho, levanta con el estante
             box(USB_X0, USB_X1, BY0-1, ANN_Y0+1, USB_Z0, USB_Z1);
+            // alojamientos de los clips (paredes largas izq./der.)
+            for (y = CLIP_SIDE_Y) {
+                box(BX0-0.1, BX0+POCK_D, y-CLIP_L/2-0.3, y+CLIP_L/2+0.3, POCK_Z0, POCK_Z1);
+                box(BX1-POCK_D, BX1+0.1, y-CLIP_L/2-0.3, y+CLIP_L/2+0.3, POCK_Z0, POCK_Z1);
+            }
+            // alojamientos en la pared +Y
+            for (x = CLIP_END_X)
+                box(x-CLIP_L/2-0.3, x+CLIP_L/2+0.3, BY1-POCK_D, BY1+0.1, POCK_Z0, POCK_Z1);
         }
         // estante del ESP: lo levanta ESP_PED mm del piso (llega hasta la pared divisoria)
         box(ANN_X0-0.5, ANN_X1+0.5, -0.5, ANN_Y1+0.5, -0.5, ESP_PED);   // solapa piso y paredes para fusionar
@@ -187,6 +206,19 @@ module lid() {
             }
             // capota: tapa el servo por arriba (paredes de wall alrededor del hueco + techo)
             box(WIN_X0-wall, WIN_X1+wall, WIN_Y0-wall, WIN_Y1+wall, LID_Z0, LID_TOP);
+            // clips de encaje (cuñas con chaflan dentro del faldon)
+            for (y = CLIP_SIDE_Y) {
+                translate([0, y, 0]) rotate([90, 0, 0]) linear_extrude(height=CLIP_L, center=true)
+                    polygon([[BX0-LID_CL-0.5, CLIP_Z0], [BX0-LID_CL-0.5, CLIP_Z1],
+                             [BX0-LID_CL+CLIP_D, CLIP_Z1-CLIP_CH], [BX0-LID_CL+CLIP_D, CLIP_Z0+CLIP_CH]]);
+                translate([0, y, 0]) rotate([90, 0, 0]) linear_extrude(height=CLIP_L, center=true)
+                    polygon([[BX1+LID_CL+0.5, CLIP_Z0], [BX1+LID_CL+0.5, CLIP_Z1],
+                             [BX1+LID_CL-CLIP_D, CLIP_Z1-CLIP_CH], [BX1+LID_CL-CLIP_D, CLIP_Z0+CLIP_CH]]);
+            }
+            for (x = CLIP_END_X)
+                translate([x, 0, 0]) rotate([90, 0, 90]) linear_extrude(height=CLIP_L, center=true)
+                    polygon([[BY1+LID_CL+0.5, CLIP_Z0], [BY1+LID_CL+0.5, CLIP_Z1],
+                             [BY1+LID_CL-CLIP_D, CLIP_Z1-CLIP_CH], [BY1+LID_CL-CLIP_D, CLIP_Z0+CLIP_CH]]);
         }
         // hueco del servo/aspa en la placa (lo tapa la capota)
         box(WIN_X0, WIN_X1, WIN_Y0, WIN_Y1, LID_Z0-1, LID_Z1+1);
@@ -194,6 +226,8 @@ module lid() {
         box(WIN_X0, WIN_X1, WIN_Y0, WIN_Y1, LID_Z0-1, LID_CEIL);
         // arco de entrada del mando en la cara -Y (el mando pasa por abajo)
         box(-clear-0.2, RW+clear+0.2, SY0-1, BY0-LID_CL+0.2, LID_Z0-LID_SK-1, LID_Z0);
+        // muesca del enchufe USB-C en el faldon (-Y)
+        box(USB_X0-1, USB_X1+1, SY0-1, BY0-LID_CL+0.2, LID_Z0-LID_SK-0.5, 11.5);
     }
 }
 

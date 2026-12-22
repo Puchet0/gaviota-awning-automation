@@ -110,7 +110,7 @@ Paste `ha/cover_toldo.yaml` (or copy it into a package):
 
 | File | Print orientation | Notes |
 |---|---|---|
-| `cad/stl/base.stl` | as modelled | remote tray (remote enters from the -Y face, the USB-C side), retention lips 1.5 mm over both remote edges (z 15.4–16.8), ESP 58×31 bay on a 2 mm shelf (`ESP_PED`) with the USB-C slot at z 1.5–10.5 (x 54–73), a 2.4 mm dividing wall at y = 62 (stop for the ESP) and a hollow bay behind it up to the end wall (saves filament), two cantilevered servo posts with slotted M2 pilot holes |
+| `cad/stl/base.stl` | as modelled | remote tray (remote enters from the -Y face, the USB-C side), retention lips 1.5 mm over both remote edges (z 15.4–16.8), ESP 58×31 bay on a 2 mm shelf (`ESP_PED`) with the USB-C slot at z 1.5–10.5 (x 54–73), a 2.4 mm dividing wall at y = 62 (stop for the ESP) and a hollow bay behind it up to the end wall (saves filament), two cantilevered servo posts with slotted M2 pilot holes, 6 clip pockets (0.75 mm deep, z 9.9–13.1) on both long walls (y = 26, 104) and the +Y wall (x = 18, 58) |
 | `cad/stl/lid.stl` | plate up | thin lid: 2.5 mm plate (z 17.5–20), 5 mm skirt around the base (0.4 mm clearance), arch over the remote entry at the -Y face, and a canopy (walls + roof, inner ceiling z 41.3, top z 43.8) that fully covers the servo and horn over x 16.1–53.9 / y 36.6–77.4 |
 
 PLA or PETG, 0.2 mm layers, 3 perimeters, 20 % infill. Re-export after changing parameters:
@@ -131,6 +131,7 @@ openscad -o demo.stl -D 'part="demo"' cad/carcasa.scad   # assembled preview (no
 | Servo placement | `PIVOT_X`, `SG_FACE_X`, `SG_BASE_Z` (body bottom = face + 2 mm), `SHORT_END_DOWN` (shaft 5.8 mm from the short end), `R_HORN`, `TRAVEL`, `EAR_Z` (ear hole height, 0 = auto), `EAR_SLOT` |
 | Servo mount | `POST_T`, `FIN_Y`, `FIN_Z0`, `FIN_Z1`, `HOLD_D`, `HOLD_DEPTH` — two posts hanging from the right block over the remote (1.5 mm above its face) with M2 self-tapping pilot holes; the ear tabs sit between the servo body and the posts |
 | Lid & lips | `LID_T`, `LID_Z0`, `LID_SK`, `LID_CL`, `WIN_X0/X1`, `WIN_Y0/Y1` (canopy opening), `LID_CEIL`, `LID_TOP` (canopy heights), `LIP_W`, `LIP_Z0`, `LIP_Z1` (remote retention lips) |
+| Snap clips | `CLIP_D`, `CLIP_L`, `CLIP_Z0/Z1`, `CLIP_CH`, `POCK_D`, `POCK_Z0/Z1`, `CLIP_SIDE_Y`, `CLIP_END_X` |
 
 The model `echo()`es the sweep angle, the servo angles and where each horn tip lands, so
 you can check `|tip_Y − BTN_Y| < 4 mm` before printing. CAD comments are in Spanish.
