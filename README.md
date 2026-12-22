@@ -159,6 +159,16 @@ you can check `|tip_Y − BTN_Y| < 4 mm` before printing. CAD comments are in Sp
         └── lid.stl
 ```
 
+
+## Pre-sliced G-code (Creality Ender-3, 0.4 mm nozzle, PLA)
+
+| File | Time | Filament |
+|---|---|---|
+| `cad/gcode/base.gcode` | 4 h 58 m | 53 g |
+| `cad/gcode/lid.gcode` | 4 h 04 m | 48 g |
+
+Sliced with PrusaSlicer 2.9 using the bundled **Creality Ender-3 (0.4 mm nozzle)** printer profile, `0.20 mm NORMAL` print profile (3 perimeters, 20 % infill), `Generic PLA` filament (205 °C / 60 °C), Marlin G-code. Re-slice the STLs with your own printer profile if yours is not an Ender-3 / Marlin-compatible machine.
+
 ## Limitations
 
 - No position feedback: Home Assistant state is optimistic; the physical remote's own
