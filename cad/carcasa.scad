@@ -158,8 +158,10 @@ module base() {
             // ranura de cable USB (pared -Y): 19 mm de ancho, levanta con el estante
             box(USB_X0, USB_X1, BY0-1, ANN_Y0+1, USB_Z0, USB_Z1);
         }
-        // estante del ESP: lo levanta ESP_PED mm del piso
-        box(ANN_X0-0.5, ANN_X1+0.5, -0.5, ANN_Y1, -0.5, ESP_PED);   // solapa piso y paredes para fusionar
+        // estante del ESP: lo levanta ESP_PED mm del piso (llega hasta la pared divisoria)
+        box(ANN_X0-0.5, ANN_X1+0.5, -0.5, ANN_Y1+0.5, -0.5, ESP_PED);   // solapa piso y paredes para fusionar
+        // pared divisoria: separa el hueco del ESP de la camara vacia de atras (tope para el ESP)
+        box(ANN_X0-0.5, ANN_X1+0.5, ANN_Y1, ANN_Y1+wall, -0.5, RT);
         servo_mount();
         // labios de retencion: el mando no puede salir hacia arriba
         // (cada labio: apoyo sobre la pared hasta z=RT.. + voladizo 0,4 mm sobre la cara del mando)
