@@ -110,8 +110,11 @@ LID_Z0  = RT + 2.5;            // 17.5: cara inferior de la placa (0,5 sobre los
 LID_Z1  = LID_Z0 + LID_T;      // 20.0
 LID_SK  = 5.0;                 // faldon: baja 5 mm por fuera de la base
 LID_CL  = 0.4;                 // holgura del faldon sobre la pared de la base
-WIN_X0  = 18.5; WIN_X1 = 51.5; // ventana para el servo/aspa (deja pasar el aspa hasta el boton)
+WIN_X0  = 18.5; WIN_X1 = 51.5; // hueco del servo/aspa en la placa
 WIN_Y0  = 39;   WIN_Y1 = 75;
+// capota para cubrir el servo: paredes de wall alrededor del hueco + techo
+LID_CEIL = SG_BASE_Z + SG_LEN + 1.5;   // 41.3: cara inferior del techo de la capota (servo 39.8 + 1.5)
+LID_TOP  = LID_CEIL + LID_T;           // 43.8: altura total en la zona del servo
 LIP_W   = 1.5;                 // labios de retencion del mando (ancho sobre el mando)
 LIP_Z0  = RT + 0.4;            // 15.4: 0,4 sobre la cara del mando
 LIP_Z1  = RT + 1.8;            // 16.8: por debajo del cuerpo del servo (17)
@@ -174,9 +177,13 @@ module lid() {
                 box(SX0, SX1, SY0, SY1, LID_Z0-LID_SK, LID_Z0+0.01);
                 box(BX0-LID_CL, BX1+LID_CL, BY0-LID_CL, BY1+LID_CL, LID_Z0-LID_SK-1, LID_Z0+1);
             }
+            // capota: tapa el servo por arriba (paredes de wall alrededor del hueco + techo)
+            box(WIN_X0-wall, WIN_X1+wall, WIN_Y0-wall, WIN_Y1+wall, LID_Z0, LID_TOP);
         }
-        // ventana para el cuerpo del servo, los postes y el aspa
+        // hueco del servo/aspa en la placa (lo tapa la capota)
         box(WIN_X0, WIN_X1, WIN_Y0, WIN_Y1, LID_Z0-1, LID_Z1+1);
+        // cavidad interior de la capota (deja el servo y el aspa dentro)
+        box(WIN_X0, WIN_X1, WIN_Y0, WIN_Y1, LID_Z0-1, LID_CEIL);
         // arco de entrada del mando en la cara -Y (el mando pasa por abajo)
         box(-clear-0.2, RW+clear+0.2, SY0-1, BY0-LID_CL+0.2, LID_Z0-LID_SK-1, LID_Z0);
     }
