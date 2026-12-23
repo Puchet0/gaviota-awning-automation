@@ -1,6 +1,6 @@
 # ============================================================
 #  Toldo Gaviota con MG90S + NodeMCU V3 (ESP8266)
-#  v1.3  --  numeros ajustables desde la web (y desde HA)
+#  v1.5  --  botones corregidos (cerrar = ▲ = 33°, abrir = ▼ = 130°); numeros 0..180
 #
 #  En la web del nodo (http://<IP-del-nodo>/(la que te asigne el router)) aparecen:
 #    Botones:  Cerrar toldo  /  Abrir toldo
@@ -17,8 +17,8 @@
 substitutions:
   nombre: toldo-gaviota
   pin_servo: D5              # GPIO14 -> cable naranja del MG90S
-  cerrar_inicial: "130.0"    # giro sobre reposo que pulsa ▲ (cerrar toldo)
-  abrir_inicial: "33.0"      # giro bajo reposo que pulsa ▼ (abrir toldo)
+  cerrar_inicial: "33.0"     # angulo que pulsa ▲ (cerrar = subir toldo)
+  abrir_inicial: "130.0"     # angulo que pulsa ▼ (abrir = bajar toldo)
   reposo_inicial: "80"       # aspa horizontal
   mantener_inicial: "400"    # ms que el boton del mando queda pulsado
 
@@ -51,6 +51,11 @@ ota:
 web_server:
   port: 80
 
+# Los numeros se guardan en RAM y se escriben a la flash cada 60 s por defecto:
+# si reiniciabas/cortabas la luz antes, se perdia el cambio. Con 1 s se guarda casi al instante.
+preferences:
+  flash_write_interval: 1s
+
 # ---------------- SERVO ----------------
 output:
   - platform: esp8266_pwm
@@ -75,7 +80,7 @@ number:
     optimistic: true
     restore_value: true
     initial_value: ${cerrar_inicial}
-    min_value: 90
+    min_value: 0
     max_value: 180
     step: 0.5
     mode: box
@@ -89,7 +94,7 @@ number:
     restore_value: true
     initial_value: ${abrir_inicial}
     min_value: 0
-    max_value: 90
+    max_value: 180
     step: 0.5
     mode: box
     unit_of_measurement: "°"
