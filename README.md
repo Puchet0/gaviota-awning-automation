@@ -40,16 +40,16 @@ above the pause (□) button; the double horn swings in the remote's length–he
 
 | Position | Servo angle | Result |
 |---|---|---|
-| Rest | 90° | horn horizontal, ~8 mm above the button face — touches nothing |
-| **Close awning** | 114° | left arm goes down and presses **▲**; hold 800 ms; back to 90° |
-| **Open awning** | 38° | right arm goes down and presses **▼**; hold 800 ms; back to 90° |
+| Rest | 80° | horn horizontal, ~8 mm above the button face — touches nothing |
+| **Close awning** | 130° | left arm goes down and presses **▲**; hold 400 ms; back to 80° |
+| **Open awning** | 33° | right arm goes down and presses **▼**; hold 400 ms; back to 80° |
 
 - The opposite arm of the double horn rises by the same amount (~8 mm): leave that space free above the horn.
 - Servo body rests 2 mm above the remote face (`SG_BASE_Z = RT + 2`), as in the original build with tape; the two posts hold it at that height.
 - The pause button is never pressed: releasing the button is what stops the motor.
 - **The angles are specific to my build.** Button centres were estimated at 42.5 / 57 /
   71 mm from the top edge of the remote, horn radius R = 16 mm, pivot 8 mm above the
-  button face; the 114° / 38° / 90° / 800 ms values were calibrated on the bench for my
+  button face; the 130° / 33° / 80° / 400 ms values were calibrated on the bench for my
   remote and servo. **Measure your remote and horn** and tune with the web numbers (below).
 
 ### PWM range trap (if the horn falls short)
@@ -84,10 +84,10 @@ servo from a separate 5 V supply with a common ground. Wiring diagram:
 |---|---|
 | `button.toldo_gaviota_cerrar_toldo` | presses ▲ — closes/retracts the awning |
 | `button.toldo_gaviota_abrir_toldo` | presses ▼ — opens/extends the awning |
-| `number.toldo_gaviota_cerrar_angulo` | servo angle for ▲ (default 114°) |
-| `number.toldo_gaviota_abrir_angulo` | servo angle for ▼ (default 38°) |
-| `number.toldo_gaviota_reposo_angulo` | rest angle (default 90°) — moves the horn immediately when changed |
-| `number.toldo_gaviota_mantener_pulsado` | hold time in ms (default 800) |
+| `number.toldo_gaviota_cerrar_angulo` | servo angle for ▲ (default 130°) |
+| `number.toldo_gaviota_abrir_angulo` | servo angle for ▼ (default 33°) |
+| `number.toldo_gaviota_reposo_angulo` | rest angle (default 80°) — moves the horn immediately when changed |
+| `number.toldo_gaviota_mantener_pulsado` | hold time in ms (default 400) |
 
 Calibration recipe: change a number, press the matching button, watch the horn. Values
 are stored in flash and survive reboots/OTA. If an action does the opposite, invert the
