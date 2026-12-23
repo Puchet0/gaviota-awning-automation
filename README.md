@@ -3,7 +3,7 @@
 Make a **Gaviota Elite RF awning remote** work with **Home Assistant**, without modifying
 the remote: a **micro servo (MG90S)** physically presses its ▲ / ▼ buttons with the
 servo's own **double horn**, driven by a **NodeMCU V3 (ESP8266)** running **ESPHome**.
-A 3D-printed **base** holds the remote and the ESP; the servo lies on its side on the base and is screwed by its mounting ears into two printed posts. A **thin lid** (2.5 mm plate + 5 mm skirt + a raised canopy over the servo) covers everything; the remote slides in from the **USB-C face (-Y)** and is kept down by two **retention lips** over its edges.
+A 3D-printed **base** holds the remote and the ESP; the servo lies on its side on the base and is screwed by its mounting ears into two printed posts. A **thin lid** (2.5 mm plate + 8 mm skirt + a raised canopy over the servo) covers everything; the remote slides in from the **USB-C face (-Y)** and is kept down by two **retention lips** over its edges.
 
 No RF sniffing, no protocol decoding, no soldering to the remote: the remote stays
 intact inside the tray and keeps its own radio link to the awning motor. Pressing the
@@ -46,9 +46,10 @@ above the pause (□) button; the double horn swings in the remote's length–he
 
 - The opposite arm of the double horn rises by the same amount (~8 mm): leave that space free above the horn.
 - Servo body rests 2 mm above the remote face (`SG_BASE_Z = RT + 2`), as in the original build with tape; the two posts hold it at that height.
+- Servo pivot sits at **X = 26 mm, Y = 63 mm** (centre of the button column / pause button), so the two ear posts are 10.2 mm long (15.2 mm before shifting the servo 5 mm toward the ESP).
 - The pause button is never pressed: releasing the button is what stops the motor.
-- **The angles are specific to my build.** Button centres were estimated at 42.5 / 57 /
-  71 mm from the top edge of the remote, horn radius R = 16 mm, pivot 8 mm above the
+- **The angles are specific to my build.** Button centres were measured at 48.5 / 63 /
+  77 mm from the top edge of the remote (button column X = 26 mm), horn radius R = 16 mm, pivot 8 mm above the
   button face; the 130° / 33° / 80° / 400 ms values were calibrated on the bench for my
   remote and servo. **Measure your remote and horn** and tune with the web numbers (below).
 
@@ -111,7 +112,7 @@ Paste `ha/cover_toldo.yaml` (or copy it into a package):
 | File | Print orientation | Notes |
 |---|---|---|
 | `cad/stl/base.stl` | as modelled | remote tray (remote enters from the -Y face, the USB-C side), retention lips 1.5 mm over both remote edges (z 15.4–16.8), ESP 58×31 bay on a 2 mm shelf (`ESP_PED`) with the USB-C slot at z 1.5–10.5 (x 54–73), a 2.4 mm dividing wall at y = 62 (stop for the ESP) and a hollow bay behind it up to the end wall (saves filament), two cantilevered servo posts with slotted M2 pilot holes, 6 clip pockets (0.75 mm deep, z 9.9–13.1) on both long walls (y = 26, 104) and the +Y wall (x = 18, 58) |
-| `cad/stl/lid.stl` | plate up | thin lid: 2.5 mm plate (z 17.5–20), 8 mm skirt around the base (0.4 mm clearance) with 6 snap clips (0.75 mm wedges, 8 mm long, z 10.3–12.7) that click into pockets in the base walls, arch over the remote entry at the -Y face, and a canopy (walls + roof, inner ceiling z 41.3, top z 43.8) that fully covers the servo and horn over x 16.1–53.9 / y 36.6–77.4 |
+| `cad/stl/lid.stl` | plate up | thin lid: 2.5 mm plate (z 17.5–20), 8 mm skirt around the base (0.4 mm clearance) with 6 snap clips (0.75 mm wedges, 8 mm long, z 10.3–12.7) that click into pockets in the base walls, arch over the remote entry at the -Y face, and a canopy (walls + roof, inner ceiling z 41.3, top z 43.8) that fully covers the servo and horn over x 21.1–58.9 / y 42.6–83.4 (window x 23.5–56.5 / y 45–81) |
 
 PLA or PETG, 0.2 mm layers, 3 perimeters, 20 % infill. Re-export after changing parameters:
 
@@ -165,7 +166,7 @@ you can check `|tip_Y − BTN_Y| < 4 mm` before printing. CAD comments are in Sp
 
 | File | Time | Filament |
 |---|---|---|
-| `cad/gcode/base.gcode` | 5 h 01 m | 53 g |
+| `cad/gcode/base.gcode` | 4 h 57 m | 53 g |
 | `cad/gcode/lid.gcode` | 4 h 24 m | 52 g |
 
 Sliced with PrusaSlicer 2.9 using the bundled **Creality Ender-3 (0.4 mm nozzle)** printer profile, `0.20 mm NORMAL` print profile (3 perimeters, 20 % infill), `Generic PLA` filament (205 °C / 60 °C), Marlin G-code. Re-slice the STLs with your own printer profile if yours is not an Ender-3 / Marlin-compatible machine.

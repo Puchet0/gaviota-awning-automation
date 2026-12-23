@@ -35,11 +35,11 @@ RL = 125;               // largo
 RW = 45;                // ancho
 RT = 15;                // grosor
 // Centros de botones desde el borde SUPERIOR (pantalla), en mm.
-BTN_UP    = 42.5;       // ▲
-BTN_PAUSE = 57.0;       // □ (el eje del servo va encima de este)
-BTN_DN    = 71.0;       // ▼
+BTN_UP    = 48.5;       // ▲
+BTN_PAUSE = 63.0;       // □ (eje del servo encima de este; bajado 6 mm al centro del mando)
+BTN_DN    = 77.0;       // ▼
 BTN_PROTRUDE = 0.8;     // cuanto sobresalen los botones
-X_COL = 21;             // centro X de la columna de botones (~20-22 mm)
+X_COL = 26;             // centro X de la columna de botones (corregido +5 mm)
 
 /* ---------- 2. IMPRESION ---------- */
 clear   = 0.5;          // holgura del mando
@@ -111,8 +111,10 @@ LID_Z0  = RT + 2.5;            // 17.5: cara inferior de la placa (0,5 sobre los
 LID_Z1  = LID_Z0 + LID_T;      // 20.0
 LID_SK  = 8.0;                 // faldon: baja 8 mm por fuera de la base (aloja los clips)
 LID_CL  = 0.4;                 // holgura del faldon sobre la pared de la base
-WIN_X0  = 18.5; WIN_X1 = 51.5; // hueco del servo/aspa en la placa
-WIN_Y0  = 39;   WIN_Y1 = 75;
+WIN_X0  = X_COL - 2.5;         // hueco del servo/aspa en la placa (sigue al servo)
+WIN_X1  = X_COL + 30.5;
+WIN_Y0  = BTN_PAUSE - 18;
+WIN_Y1  = BTN_PAUSE + 18;
 // capota para cubrir el servo: paredes de wall alrededor del hueco + techo
 LID_CEIL = SG_BASE_Z + SG_LEN + 1.5;   // 41.3: cara inferior del techo de la capota (servo 39.8 + 1.5)
 LID_TOP  = LID_CEIL + LID_T;           // 43.8: altura total en la zona del servo
