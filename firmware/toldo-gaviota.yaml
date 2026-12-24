@@ -2,7 +2,7 @@
 #  Toldo Gaviota con MG90S + NodeMCU V3 (ESP8266)
 #  v1.6  --  numeros guardados en FLASH (restore_from_flash) + valores 33/135/80/500
 #
-#  En la web del nodo (http://<IP-del-nodo>/(la que te asigne el router)) aparecen:
+#  En la web del nodo (http://<IP-del-nodo>/ (la que te asigne el router)) aparecen:
 #    Botones:  Cerrar toldo  /  Abrir toldo
 #    Numeros:  Cerrar angulo · Abrir angulo · Reposo angulo · Mantener pulsado
 #  En Home Assistant: number.toldo_gaviota_* y button.toldo_gaviota_*
