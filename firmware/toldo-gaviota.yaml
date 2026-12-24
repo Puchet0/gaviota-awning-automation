@@ -20,7 +20,7 @@ substitutions:
   cerrar_inicial: "33.0"     # angulo que pulsa ▲ (cerrar = subir toldo)
   abrir_inicial: "130.0"     # angulo que pulsa ▼ (abrir = bajar toldo)
   reposo_inicial: "80"       # aspa horizontal
-  mantener_inicial: "400"    # ms que el boton del mando queda pulsado
+  mantener_inicial: "600"    # ms que el boton del mando queda pulsado
 
 esphome:
   name: ${nombre}

@@ -41,8 +41,8 @@ above the pause (□) button; the double horn swings in the remote's length–he
 | Position | Servo angle | Result |
 |---|---|---|
 | Rest | 80° | horn horizontal, ~8 mm above the button face — touches nothing |
-| **Close awning** | 33° | left arm (at ▲) goes down and presses **▲**; hold 400 ms; back to 80° |
-| **Open awning** | 130° | right arm (at ▼) goes down and presses **▼**; hold 400 ms; back to 80° |
+| **Close awning** | 33° | left arm (at ▲) goes down and presses **▲**; hold 600 ms; back to 80° |
+| **Open awning** | 130° | right arm (at ▼) goes down and presses **▼**; hold 600 ms; back to 80° |
 
 - The opposite arm of the double horn rises by the same amount (~8 mm): leave that space free above the horn.
 - Servo body rests 2 mm above the remote face (`SG_BASE_Z = RT + 2`), as in the original build with tape; the two posts hold it at that height.
@@ -50,7 +50,7 @@ above the pause (□) button; the double horn swings in the remote's length–he
 - The pause button is never pressed: releasing the button is what stops the motor.
 - **The angles are specific to my build.** Button centres were measured at 48.5 / 63 /
   77 mm from the top edge of the remote (button column X = 26 mm), horn radius R = 16 mm, pivot 8 mm above the
-  button face; the 33° / 130° / 80° / 400 ms values were calibrated on the bench for my
+  button face; the 33° / 130° / 80° / 600 ms values were calibrated on the bench for my
   remote and servo. **Measure your remote and horn** and tune with the web numbers (below).
 
 ### PWM range trap (if the horn falls short)
@@ -88,7 +88,7 @@ servo from a separate 5 V supply with a common ground. Wiring diagram:
 | `number.toldo_gaviota_cerrar_angulo` | servo angle for ▲ (default 33°, range 0–180) |
 | `number.toldo_gaviota_abrir_angulo` | servo angle for ▼ (default 130°, range 0–180) |
 | `number.toldo_gaviota_reposo_angulo` | rest angle (default 80°) — moves the horn immediately when changed |
-| `number.toldo_gaviota_mantener_pulsado` | hold time in ms (default 400) |
+| `number.toldo_gaviota_mantener_pulsado` | hold time in ms (default 600) |
 
 Calibration recipe: change a number, press the matching button, watch the horn. Values
 are stored in flash and survive reboots/OTA. If an action does the opposite, invert the
