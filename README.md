@@ -31,7 +31,37 @@ physical buttons means it works on **whatever channel/frequency the remote is se
 | 2 | M2×8 screws for the servo ears |
 | 1 | 470–1000 µF electrolytic capacitor across 5 V / GND next to the servo |
 | 3 | female-to-male dupont wires (servo connector → board pins) |
-| — | ~25 g PLA/PETG, 0.2 mm layers (base only) |
+| — | ~105 g PLA/PETG (base 53 g + lid 52 g), 0.2 mm layers |
+
+## What to print (2 parts)
+
+| Part | File | Qty | Print orientation | Ender-3 0.4/0.2 mm |
+|---|---|---|---|---|
+| **Base** | `cad/stl/base.stl` | 1 | **as modelled** — flat bottom on the bed | 4 h 57 min · 53 g |
+| **Lid** (with servo canopy) | `cad/stl/lid.stl` | 1 | **upside down**: rotate 180° around X so the 2.5 mm plate lies on the bed (skirt + canopy rise from it) | 4 h 24 min · 52 g |
+
+- PLA or PETG, **0.2 mm** layers, **3 perimeters**, **20 % infill**, **no supports**. The only bridge is the canopy roof (~32 × 36 mm) on the last layers; if your printer sags there, add "support from build plate" limited to the canopy interior.
+- Total ≈ **9 h 20 min**, ~**105 g** of filament.
+- STLs and the pre-sliced G-code are in `cad/stl/` and `cad/gcode/` (G-code already rotated: `lid.gcode` is sliced upside down).
+- After printing, remove any strings; check that the two M2 posts' holes are open (run a 1.8 mm drill bit by hand if not).
+
+
+## How it works (in 30 seconds)
+
+```
+Home Assistant button / node web page
+        │  button.toldo_gaviota_cerrar_toldo  (▲)   or   ..._abrir_toldo  (▼)
+        ▼
+ESPHome script:  servo.write( angle )   →   wait `mantener pulsado` (500 ms)   →   servo.write( reposo 80° )
+        ▼
+MG90S horn rotates ±~28°: one arm pushes the ▲ or ▼ button, the other arm rises
+        ▼
+Gaviota Elite remote sends its own RF code to the awning motor   →   motor runs
+        ▼
+horn returns to rest and releases the button   →   motor stops
+```
+
+The remote is never opened, sniffed or modified: whatever channel/frequency it is set to keeps working.
 
 ## How the mechanism works (servo on its side)
 
@@ -112,7 +142,7 @@ Paste `ha/cover_toldo.yaml` (or copy it into a package):
 | File | Print orientation | Notes |
 |---|---|---|
 | `cad/stl/base.stl` | as modelled | remote tray (remote enters from the -Y face, the USB-C side), retention lips 1.5 mm over both remote edges (z 15.4–16.8), ESP 58×31 bay on a 2 mm shelf (`ESP_PED`) with the USB-C slot at z 1.5–10.5 (x 54–73), a 2.4 mm dividing wall at y = 62 (stop for the ESP) and a hollow bay behind it up to the end wall (saves filament), two cantilevered servo posts with slotted M2 pilot holes, 6 clip pockets (0.75 mm deep, z 9.9–13.1) on both long walls (y = 26, 104) and the +Y wall (x = 18, 58) |
-| `cad/stl/lid.stl` | plate up | thin lid: 2.5 mm plate (z 17.5–20), 8 mm skirt around the base (0.4 mm clearance) with 6 snap clips (0.75 mm wedges, 8 mm long, z 10.3–12.7) that click into pockets in the base walls, arch over the remote entry at the -Y face, and a canopy (walls + roof, inner ceiling z 41.3, top z 43.8) that fully covers the servo and horn over x 21.1–58.9 / y 42.6–83.4 (window x 23.5–56.5 / y 45–81) |
+| `cad/stl/lid.stl` | **upside down** (rotate 180° X; plate on the bed) | thin lid: 2.5 mm plate (z 17.5–20), 8 mm skirt around the base (0.4 mm clearance) with 6 snap clips (0.75 mm wedges, 8 mm long, z 10.3–12.7) that click into pockets in the base walls, arch over the remote entry at the -Y face, and a canopy (walls + roof, inner ceiling z 41.3, top z 43.8) that fully covers the servo and horn over x 21.1–58.9 / y 42.6–83.4 (window x 23.5–56.5 / y 45–81) |
 
 PLA or PETG, 0.2 mm layers, 3 perimeters, 20 % infill. Re-export after changing parameters:
 
@@ -138,6 +168,17 @@ The model `echo()`es the sweep angle, the servo angles and where each horn tip l
 you can check `|tip_Y − BTN_Y| < 4 mm` before printing. CAD comments are in Spanish.
 `cad/corte.scad` is a debug cross-section helper (`-D 'corte_x=13.5'`); diagrams
 (`cad/vista-mecanismo.html`) are labelled in Spanish too.
+
+## Assembly (10 min)
+
+1. **Print** `base.stl` and `lid.stl` (see *What to print* above).
+2. **Remote**: slide it into the tray from the **-Y face** (the USB-C side): its lower end goes in first; the screen edge ends flush with the -Y face and both long edges slide under the two **retention lips** (the remote cannot lift out).
+3. **ESP**: lay the NodeMCU V3 in its bay on the 2 mm shelf, USB-C connector facing the -Y slot; it is trapped between the -Y wall and the divider wall at y = 62 (it cannot slide back).
+4. **Servo**: remove the horn. Slide the servo in from above, shaft pointing at the remote over the pause button, its two **ear tabs against the left face of the two posts**; drive **2 × M2×8 self-tapping screws** from the left through the ears into the posts. Push the double horn onto the spline pointing along the remote (at rest = `reposo` 80°) and fit its centre screw.
+5. **Wires**: servo brown → GND, red → VU/VIN (5 V), orange → D5 (GPIO14); 470–1000 µF capacitor across 5 V/GND (see *Wiring*).
+6. **Lid**: press it down so the 6 clips on the skirt click into the pockets of the base walls; the canopy covers the servo. To open, pry one corner up (the skirt flexes).
+7. **Calibrate** from the node's web page (`http://<device-ip>/`) or HA: press *Cerrar toldo* → ▲ must be pressed; tweak `cerrar angulo` until the arm just presses the button; same for *Abrir toldo* / `abrir angulo`; adjust `reposo` so the horn touches nothing; set `mantener pulsado` (~500–800 ms).
+
 
 ## Repo layout
 
@@ -166,8 +207,8 @@ you can check `|tip_Y − BTN_Y| < 4 mm` before printing. CAD comments are in Sp
 
 | File | Time | Filament |
 |---|---|---|
-| `cad/gcode/base.gcode` | 4 h 57 m | 53 g |
-| `cad/gcode/lid.gcode` | 4 h 24 m | 52 g |
+| `cad/gcode/base.gcode` (as modelled) | 4 h 57 m | 53 g |
+| `cad/gcode/lid.gcode` (pre-rotated upside down) | 4 h 24 m | 52 g |
 
 Sliced with PrusaSlicer 2.9 using the bundled **Creality Ender-3 (0.4 mm nozzle)** printer profile, `0.20 mm NORMAL` print profile (3 perimeters, 20 % infill), `Generic PLA` filament (205 °C / 60 °C), Marlin G-code. Re-slice the STLs with your own printer profile if yours is not an Ender-3 / Marlin-compatible machine.
 
@@ -189,7 +230,7 @@ After changing a number, wait ~2 s before cutting power. Values changed in Home 
 
 - No position feedback: Home Assistant state is optimistic; the physical remote's own
   state is separate.
-- The servo stalls while pressing; keep the hold at ~0.8 s (max 1–2 s) and give the
+- The servo stalls while pressing; keep the hold at ~0.5 s (max 1–2 s) and give the
   servo its own 5 V supply if the board browns out.
 - The 3D model's servo numbers come from the TowerPro MG90S datasheet; clones may vary
   slightly — the ear holes are ±2 mm slots on purpose.
