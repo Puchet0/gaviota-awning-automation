@@ -1,6 +1,6 @@
 # ============================================================
 #  Toldo Gaviota con MG90S + NodeMCU V3 (ESP8266)
-#  v1.5  --  botones corregidos (cerrar = ▲ = 33°, abrir = ▼ = 130°); numeros 0..180
+#  v1.6  --  numeros guardados en FLASH (restore_from_flash) + valores 33/135/80/500
 #
 #  En la web del nodo (http://<IP-del-nodo>/(la que te asigne el router)) aparecen:
 #    Botones:  Cerrar toldo  /  Abrir toldo
@@ -18,9 +18,9 @@ substitutions:
   nombre: toldo-gaviota
   pin_servo: D5              # GPIO14 -> cable naranja del MG90S
   cerrar_inicial: "33.0"     # angulo que pulsa ▲ (cerrar = subir toldo)
-  abrir_inicial: "130.0"     # angulo que pulsa ▼ (abrir = bajar toldo)
+  abrir_inicial: "135.0"     # angulo que pulsa ▼ (abrir = bajar toldo)
   reposo_inicial: "80"       # aspa horizontal
-  mantener_inicial: "600"    # ms que el boton del mando queda pulsado
+  mantener_inicial: "500"    # ms que el boton del mando queda pulsado
 
 esphome:
   name: ${nombre}
@@ -28,6 +28,9 @@ esphome:
 
 esp8266:
   board: nodemcuv2
+  # GUARDAR EN FLASH (clave en ESP8266): por defecto las preferencias van a memoria RTC,
+  # que se pierde al cortar la luz -> los numeros volvian a los valores por defecto.
+  restore_from_flash: true
 
 wifi:
   ssid: !secret wifi_ssid

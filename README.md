@@ -41,8 +41,8 @@ above the pause (□) button; the double horn swings in the remote's length–he
 | Position | Servo angle | Result |
 |---|---|---|
 | Rest | 80° | horn horizontal, ~8 mm above the button face — touches nothing |
-| **Close awning** | 33° | left arm (at ▲) goes down and presses **▲**; hold 600 ms; back to 80° |
-| **Open awning** | 130° | right arm (at ▼) goes down and presses **▼**; hold 600 ms; back to 80° |
+| **Close awning** | 33° | left arm (at ▲) goes down and presses **▲**; hold 500 ms; back to 80° |
+| **Open awning** | 135° | right arm (at ▼) goes down and presses **▼**; hold 500 ms; back to 80° |
 
 - The opposite arm of the double horn rises by the same amount (~8 mm): leave that space free above the horn.
 - Servo body rests 2 mm above the remote face (`SG_BASE_Z = RT + 2`), as in the original build with tape; the two posts hold it at that height.
@@ -50,7 +50,7 @@ above the pause (□) button; the double horn swings in the remote's length–he
 - The pause button is never pressed: releasing the button is what stops the motor.
 - **The angles are specific to my build.** Button centres were measured at 48.5 / 63 /
   77 mm from the top edge of the remote (button column X = 26 mm), horn radius R = 16 mm, pivot 8 mm above the
-  button face; the 33° / 130° / 80° / 600 ms values were calibrated on the bench for my
+  button face; the 33° / 135° / 80° / 500 ms values were calibrated on the bench for my
   remote and servo. **Measure your remote and horn** and tune with the web numbers (below).
 
 ### PWM range trap (if the horn falls short)
@@ -86,9 +86,9 @@ servo from a separate 5 V supply with a common ground. Wiring diagram:
 | `button.toldo_gaviota_cerrar_toldo` | presses ▲ — closes/retracts the awning |
 | `button.toldo_gaviota_abrir_toldo` | presses ▼ — opens/extends the awning |
 | `number.toldo_gaviota_cerrar_angulo` | servo angle for ▲ (default 33°, range 0–180) |
-| `number.toldo_gaviota_abrir_angulo` | servo angle for ▼ (default 130°, range 0–180) |
+| `number.toldo_gaviota_abrir_angulo` | servo angle for ▼ (default 135°, range 0–180) |
 | `number.toldo_gaviota_reposo_angulo` | rest angle (default 80°) — moves the horn immediately when changed |
-| `number.toldo_gaviota_mantener_pulsado` | hold time in ms (default 600) |
+| `number.toldo_gaviota_mantener_pulsado` | hold time in ms (default 500) |
 
 Calibration recipe: change a number, press the matching button, watch the horn. Values
 are stored in flash and survive reboots/OTA. If an action does the opposite, invert the
@@ -170,6 +170,20 @@ you can check `|tip_Y − BTN_Y| < 4 mm` before printing. CAD comments are in Sp
 | `cad/gcode/lid.gcode` | 4 h 24 m | 52 g |
 
 Sliced with PrusaSlicer 2.9 using the bundled **Creality Ender-3 (0.4 mm nozzle)** printer profile, `0.20 mm NORMAL` print profile (3 perimeters, 20 % infill), `Generic PLA` filament (205 °C / 60 °C), Marlin G-code. Re-slice the STLs with your own printer profile if yours is not an Ender-3 / Marlin-compatible machine.
+
+
+## Saving the numbers (ESP8266 gotcha)
+
+The four `number` entities use `restore_value: true`. On ESP8266 ESPHome stores such preferences in **RTC memory by default**, which is lost on a power cycle (values come back as the `initial_value` defaults). The YAML therefore sets:
+
+```yaml
+esp8266:
+  restore_from_flash: true        # store entity preferences in flash (survives power loss)
+preferences:
+  flash_write_interval: 1s        # flush a changed number to flash within ~1 s
+```
+
+After changing a number, wait ~2 s before cutting power. Values changed in Home Assistant are sent to the node and saved the same way.
 
 ## Limitations
 
